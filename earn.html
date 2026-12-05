@@ -1439,6 +1439,7 @@ const FEATURED_OFFERWALLS = [
   { name: 'BuckWall',   slug: 'buckswall',  wordmark: 'BUCKWALL',   bg: 'linear-gradient(160deg,#1a3a2e,#0d1f18)' },
   { name: 'AdswedMedia', slug: 'adswedmedia', wordmark: 'ADSWEDMEDIA', bg: 'linear-gradient(160deg,#1a2a3a,#0a1420)' },
   { name: 'AdBreak Media', slug: 'adbreakmedia', wordmark: 'ADBREAK', bg: 'linear-gradient(160deg,#10284a,#0a1428)' },
+  { name: 'AdLoot',     slug: 'adloot',     wordmark: 'ADLOOT',     bg: 'linear-gradient(160deg,#2a1a4a,#150d28)' },
 ];
 
 function partnerCardHTML(p){
@@ -1543,6 +1544,10 @@ function openOfferwall(partner){
   }
   if(partner === 'AdBreak Media'){
     openAdbreakmediaOfferwall();
+    return;
+  }
+  if(partner === 'AdLoot'){
+    openAdlootOfferwall();
     return;
   }
 }
@@ -2129,11 +2134,35 @@ function openAdbreakmediaOfferwall(){
   owIframe.src = `https://wall.adbreakmedia.com/${ADBREAK_PLACEMENT_ID}/${encodeURIComponent(currentUserId)}`;
 }
 
+// ---------- AdLoot — embedded via their hosted offerwall iframe (Type B, no JSON feed) ----------
+// Offerwall URL (from the AdLoot dashboard > My Applications > Earn Bangla):
+//   https://adloot.io/wall?placementID=[PLACEMENT_ID]&sid={USER_ID}
+// ADLOOT_PLACEMENT_ID = the public Placement ID (API tab). It is NOT a secret.
+// `sid` is what AdLoot echoes back as {user_id} in the postback.
+// Coins are credited server-side by functions/api/offers/adloot-postback.js
+// (IP-checked against 162.0.225.34; no wrangler secret required).
+const ADLOOT_PLACEMENT_ID = 'ff19ea50-d69a-4a36-a118-f2d9b185af6a';
+
+function openAdlootOfferwall(){
+  owBrandName.textContent = 'AdLoot';
+  owOverlay.classList.add('show');
+  document.body.style.overflow = 'hidden';
+
+  if(!currentUserId){
+    setOfferwallMode('grid');
+    owGrid.innerHTML = '<div class="ow-empty">অফার দেখতে আগে সাইন ইন করুন।</div>';
+    return;
+  }
+
+  setOfferwallMode('iframe');
+  owIframe.src = `https://adloot.io/wall?placementID=${ADLOOT_PLACEMENT_ID}&sid=${encodeURIComponent(currentUserId)}`;
+}
+
 function closeOfferwall(){
   owOverlay.classList.remove('show');
   document.body.style.overflow = '';
   closeOfferDetail();
-  owIframe.src = 'about:blank'; // stop the Prime Wall / RadiantWall / PaidBucksy / GemiAd / Nexowall / VortexWall / CPAlead / Gamwall / BuckWall / AdBreak Media iframe running in the background
+  owIframe.src = 'about:blank'; // stop the Prime Wall / RadiantWall / PaidBucksy / GemiAd / Nexowall / VortexWall / CPAlead / Gamwall / BuckWall / AdBreak Media / AdLoot iframe running in the background
 }
 
 owClose.addEventListener('click', closeOfferwall);
