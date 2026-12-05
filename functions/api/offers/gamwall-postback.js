@@ -164,8 +164,14 @@ async function handlePostback(request, env) {
      WHERE id = ?`
   ).bind(coins, coins, userId).run();
 
-  if (!update.success || update.meta.changes === 0) {
-    return respond(false, "User not found.", 404);
+  // Same behavior as offery-postback.js / PrimeWall: the completion is ALWAYS
+  // saved to offer_completions under whatever subid1 Gamwall sent, as
+  // 'credited', even if no matching user exists in the users table (then no
+  // user's coins change, but the row is still recorded). Always returns
+  // success so Gamwall marks the postback as delivered.
+  const matched = update.success && update.meta.changes > 0;
+  if (!matched) {
+    console.log("gamwall-postback: no matching user, recorded anyway", { userId, conversionId });
   }
 
   await env.DB.prepare(
