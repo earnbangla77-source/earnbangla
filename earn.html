@@ -2053,10 +2053,10 @@ function openCpaleadOfferwall(){
 // ---------- Gamwall — embedded via their offerwall iframe (no JSON feed API) ----------
 // Same pattern as RadiantWall/Nexowall: Gamwall's publisher panel doesn't
 // expose a JSON offer feed either — it only gives a ready-made offerwall
-// URL: https://gamwall.com/offerwall.php?placement_id=57&user_id=USER_ID
-// Keep GAMWALL_PLACEMENT_ID in sync with the placement id shown on the
-// Gamwall Publisher Panel (Placement → id 57, "Earn Bangla").
-const GAMWALL_PLACEMENT_ID = '57';
+// URL: https://wall.gamwall.com/wall/<PLACEMENT_ID>?user_id=USER_ID
+// Keep GAMWALL_PLACEMENT_ID in sync with the Placement ID shown on the
+// Gamwall Publisher Portal (Placements → "Earn Bangla", sdf9r224w4rpddq).
+const GAMWALL_PLACEMENT_ID = 'sdf9r224w4rpddq';
 
 function openGamwallOfferwall(){
   owBrandName.textContent = 'Gamwall';
@@ -2071,7 +2071,7 @@ function openGamwallOfferwall(){
   }
 
   setOfferwallMode('iframe');
-  owIframe.src = `https://gamwall.com/offerwall.php?placement_id=${GAMWALL_PLACEMENT_ID}&user_id=${encodeURIComponent(currentUserId)}`;
+  owIframe.src = `https://wall.gamwall.com/wall/${GAMWALL_PLACEMENT_ID}?user_id=${encodeURIComponent(currentUserId)}`;
 }
 
 // ---------- BuckWall — embedded via their offerwall iframe (no JSON feed API) ----------
