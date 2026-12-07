@@ -253,6 +253,15 @@
   .avc5{background:linear-gradient(150deg,#c94f7a,#7a2a48);}
   .avc6{background:linear-gradient(150deg,#c9a02e,#7a5f17);}
 
+  /* Office Desk */
+  .dk-form{padding:0 22px 22px;max-width:520px;}
+  .dk-note{color:var(--text-faint);font-size:12.5px;font-weight:600;margin-top:8px;}
+  .dk-actions{display:flex;gap:6px;flex-wrap:wrap;}
+  select.login-input{width:auto;min-width:130px;}
+  textarea.login-input{resize:vertical;min-height:70px;}
+  .dk-tab-sub{display:none;}
+  .dk-tab-sub.show{display:block;}
+
   /* Coming soon */
   .coming-soon{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:70px 20px;gap:14px;}
   .coming-soon .ic{width:60px;height:60px;border-radius:16px;background:rgba(139,92,246,0.12);display:flex;align-items:center;justify-content:center;}
@@ -392,6 +401,7 @@
       <button class="side-link" data-view="users"><svg class="icon"><use href="#i-users"></use></svg> Users</button>
       <a href="admin-activity.html" class="side-link"><svg class="icon"><use href="#i-bars"></use></svg> Activity Log</a>
       <button class="side-link" data-view="offers"><svg class="icon"><use href="#i-sparkles"></use></svg> Offers</button>
+      <button class="side-link" data-view="desk"><svg class="icon"><use href="#i-wallet"></use></svg> Office Desk</button>
       <button class="side-link" data-view="settings"><svg class="icon"><use href="#i-settings"></use></svg> Settings</button>
       <div class="side-nav-foot">
         <a href="index.html" class="side-link"><svg class="icon"><use href="#i-home"></use></svg> Back to Site</a>
@@ -540,6 +550,85 @@
         </section>
       </div>
 
+      <!-- ===== OFFICE DESK ===== -->
+      <div class="page-inner" id="viewDesk" style="display:none;">
+        <section class="panel tab-panel reveal">
+          <div class="tab-row" id="dkTabs">
+            <button class="tab-btn active" data-dtab="tasks">Tasks</button>
+            <button class="tab-btn" data-dtab="withdrawals">Withdrawals</button>
+            <button class="tab-btn" data-dtab="teams">Teams</button>
+            <button class="tab-btn" data-dtab="settings">Settings</button>
+          </div>
+
+          <!-- tasks -->
+          <div class="dk-tab-sub show" id="dkTasks">
+            <div class="tab-row" style="padding-top:0;">
+              <div class="tab-spacer"></div>
+              <button class="btn btn-primary btn-sm" id="dkAddTaskBtn" type="button">+ Add Task</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Order</th><th>Task</th><th>Reward</th><th>Link</th><th>Status</th><th style="text-align:right;">Action</th></tr></thead>
+                <tbody id="dkTasksBody"><tr><td colspan="6">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- withdrawals -->
+          <div class="dk-tab-sub" id="dkWithdrawals">
+            <div class="tab-row" style="padding-top:0;">
+              <select class="login-input" id="dkWdStatus">
+                <option value="pending">Pending</option>
+                <option value="completed">Approved</option>
+                <option value="rejected">Rejected</option>
+                <option value="all">All</option>
+              </select>
+              <div class="tab-spacer"></div>
+              <div class="search-wrap">
+                <svg class="icon"><use href="#i-search"></use></svg>
+                <input type="text" id="dkWdSearch" placeholder="Search by team email or address…">
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Team</th><th>Method</th><th>Address</th><th>Coins</th><th>Amount ($)</th><th>Status</th><th>Requested</th><th>Updated</th><th style="text-align:right;">Action</th></tr></thead>
+                <tbody id="dkWdBody"><tr><td colspan="9">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- teams -->
+          <div class="dk-tab-sub" id="dkTeams">
+            <div class="tab-row" style="padding-top:0;">
+              <div class="tab-spacer"></div>
+              <div class="search-wrap">
+                <svg class="icon"><use href="#i-search"></use></svg>
+                <input type="text" id="dkTeamSearch" placeholder="Search by team email…">
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Team</th><th>Members</th><th>Net earned</th><th>Withdrawn</th><th>Balance</th><th>Joined</th></tr></thead>
+                <tbody id="dkTeamsBody"><tr><td colspan="6">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- settings -->
+          <div class="dk-tab-sub" id="dkSettings">
+            <div class="dk-form">
+              <label class="login-label" for="dkCoinsPerUsd">Coins per $1</label>
+              <input class="login-input" id="dkCoinsPerUsd" type="number" min="1" step="1">
+              <label class="login-label" for="dkMinWithdraw">Minimum withdraw ($)</label>
+              <input class="login-input" id="dkMinWithdraw" type="number" min="0.01" step="0.01">
+              <div class="dk-note">⚠ Rate বদলালে সব টিমের আগের balance-এর ডলার মূল্যও বদলে যাবে।</div>
+              <div class="login-err" id="dkSettingsErr"></div>
+              <button class="btn btn-primary login-btn" id="dkSaveSettingsBtn" type="button" style="max-width:200px;">Save</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
       <!-- ===== SETTINGS (placeholder) ===== -->
       <div class="page-inner" id="viewSettings" style="display:none;">
         <section class="panel reveal">
@@ -560,6 +649,30 @@
   <div class="modal-box wide">
     <button class="modal-close" id="detailCloseBtn"><svg class="icon" style="width:15px;height:15px;"><use href="#i-x"></use></svg></button>
     <div id="detailContent">Loading…</div>
+  </div>
+</div>
+
+<!-- DESK TASK MODAL -->
+<div class="modal-overlay" id="dkTaskModal">
+  <div class="modal-box">
+    <div class="modal-title" id="dkTaskModalTitle">Add Task</div>
+    <label class="login-label" for="dkTTitle">Title</label>
+    <input class="login-input" id="dkTTitle" maxlength="120">
+    <label class="login-label" for="dkTDesc">Description (optional)</label>
+    <textarea class="login-input" id="dkTDesc" maxlength="500"></textarea>
+    <label class="login-label" for="dkTLink">Link (https:// দিয়ে শুরু, {user_id} থাকতে হবে)</label>
+    <input class="login-input" id="dkTLink" placeholder="https://example.com/?uid={user_id}">
+    <label class="login-label" for="dkTReward">Reward coins (শুধু দেখানোর জন্য)</label>
+    <input class="login-input" id="dkTReward" type="number" min="0" step="1">
+    <label class="login-label" for="dkTSort">Order (ছোট সংখ্যা আগে দেখায়)</label>
+    <input class="login-input" id="dkTSort" type="number" step="1" value="0">
+    <label class="login-label" for="dkTStatus">Status</label>
+    <select class="login-input" id="dkTStatus"><option value="active">Active</option><option value="paused">Paused</option></select>
+    <div class="login-err" id="dkTaskErr"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="dkTaskCancel" type="button">Cancel</button>
+      <button class="btn btn-primary" id="dkTaskSave" type="button">Save</button>
+    </div>
   </div>
 </div>
 
@@ -639,19 +752,20 @@
 
   const viewTitles = {
     dashboard: 'Dashboard', payments: 'Payments', users: 'Users',
-    activity: 'Activity Log', offers: 'Offers', settings: 'Settings'
+    activity: 'Activity Log', offers: 'Offers', desk: 'Office Desk', settings: 'Settings'
   };
   const viewLoaders = {
     dashboard: loadDashboard,
     payments: () => loadPayments(),
-    users: () => loadUsers()
+    users: () => loadUsers(),
+    desk: () => dkReload()
   };
   let currentView = null;
   function switchView(view){
     if(view === currentView){ sidebar.classList.remove('open'); overlay.classList.remove('show'); return; }
     currentView = view;
     document.querySelectorAll('.side-link[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
-    ['dashboard','payments','users','activity','offers','settings'].forEach(v => {
+    ['dashboard','payments','users','activity','offers','desk','settings'].forEach(v => {
       document.getElementById('view' + v.charAt(0).toUpperCase() + v.slice(1)).style.display = (v === view) ? 'block' : 'none';
     });
     document.getElementById('topbarTitle').textContent = viewTitles[view] || '';
@@ -959,7 +1073,7 @@
     document.getElementById('adminLogin').style.display = 'none';
     document.getElementById('adminShell').style.display = 'block';
     const h = location.hash.slice(1);
-    switchView(['payments','users','offers','settings'].includes(h) ? h : 'dashboard');
+    switchView(['payments','users','offers','desk','settings'].includes(h) ? h : 'dashboard');
   }
   async function doLogin(){
     const btn = document.getElementById('loginBtn');
@@ -983,6 +1097,224 @@
   document.getElementById('logoutBtn').addEventListener('click', async () => {
     try{ await postJSON('/api/admin/logout', {}); }catch(ex){}
     showLogin();
+  });
+
+  // ---------- Office Desk ----------
+  let dkTab = 'tasks';
+  let dkTasks = [];
+  let dkWdData = [];
+  let dkWdTimer = null, dkTeamTimer = null;
+
+  document.querySelectorAll('#dkTabs .tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#dkTabs .tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      dkTab = btn.dataset.dtab;
+      document.querySelectorAll('.dk-tab-sub').forEach(el => el.classList.remove('show'));
+      document.getElementById('dk' + dkTab.charAt(0).toUpperCase() + dkTab.slice(1)).classList.add('show');
+      dkReload();
+    });
+  });
+  function dkReload(){
+    if(dkTab === 'tasks') dkLoadTasks();
+    else if(dkTab === 'withdrawals') dkLoadWithdrawals();
+    else if(dkTab === 'teams') dkLoadTeams();
+    else dkLoadSettings();
+  }
+
+  // --- tasks ---
+  async function dkLoadTasks(){
+    const body = document.getElementById('dkTasksBody');
+    body.innerHTML = '<tr><td colspan="6">Loading…</td></tr>';
+    try{
+      dkTasks = (await getJSON('/api/admin/desk-tasks')).tasks || [];
+      if(!dkTasks.length){ body.innerHTML = '<tr><td colspan="6">No tasks yet. Click “Add Task”.</td></tr>'; return; }
+      body.innerHTML = dkTasks.map(t => (
+        '<tr class="data-row" style="cursor:default;">' +
+          '<td>' + t.sortOrder + '</td>' +
+          '<td><div class="cell-primary">' + escapeHTML(t.title) + '</div><div class="cell-secondary">' + escapeHTML(t.description) + '</div></td>' +
+          '<td>' + (t.rewardCoins == null ? '—' : Number(t.rewardCoins).toLocaleString() + ' coins') + '</td>' +
+          '<td class="cell-mono" title="' + escapeHTML(t.linkTemplate) + '">' + escapeHTML(t.linkTemplate.length > 34 ? t.linkTemplate.slice(0, 34) + '…' : t.linkTemplate) + '</td>' +
+          '<td><span class="status-pill ' + (t.status === 'active' ? 'st-completed' : 'st-pending') + '">' + t.status + '</span></td>' +
+          '<td style="text-align:right;"><div class="dk-actions" style="justify-content:flex-end;">' +
+            '<button class="btn btn-outline btn-xs" data-dk-edit="' + t.id + '">Edit</button>' +
+            '<button class="btn btn-outline btn-xs" data-dk-toggle="' + t.id + '">' + (t.status === 'active' ? 'Pause' : 'Resume') + '</button>' +
+            '<button class="btn btn-red btn-xs" data-dk-del="' + t.id + '">Delete</button>' +
+          '</div></td>' +
+        '</tr>'
+      )).join('');
+      body.querySelectorAll('[data-dk-edit]').forEach(b => b.addEventListener('click', () => dkOpenTask(dkTasks.find(t => t.id === b.dataset.dkEdit))));
+      body.querySelectorAll('[data-dk-toggle]').forEach(b => b.addEventListener('click', async () => {
+        const t = dkTasks.find(x => x.id === b.dataset.dkToggle);
+        try{ await postJSON('/api/admin/desk-tasks', { action: 'status', id: t.id, status: t.status === 'active' ? 'paused' : 'active' }); dkLoadTasks(); }
+        catch(ex){ alert(ex.message); }
+      }));
+      body.querySelectorAll('[data-dk-del]').forEach(b => b.addEventListener('click', () => {
+        const t = dkTasks.find(x => x.id === b.dataset.dkDel);
+        document.getElementById('confirmTitle').textContent = 'Task মুছে ফেলবেন?';
+        document.getElementById('confirmSub').textContent = '“' + t.title + '” পুরোপুরি মুছে যাবে। অস্থায়ীভাবে বন্ধ রাখতে চাইলে Pause ব্যবহার করুন।';
+        pendingConfirmAction = async () => {
+          try{ await postJSON('/api/admin/desk-tasks', { action: 'delete', id: t.id }); closeConfirm(); dkLoadTasks(); }
+          catch(ex){ alert(ex.message); }
+        };
+        confirmModal.classList.add('show');
+      }));
+    }catch(ex){
+      body.innerHTML = '<tr><td colspan="6">Could not load tasks. Please try again.</td></tr>';
+    }
+  }
+  const dkTaskModal = document.getElementById('dkTaskModal');
+  let dkEditingId = null;
+  function dkOpenTask(t){
+    dkEditingId = t ? t.id : null;
+    document.getElementById('dkTaskModalTitle').textContent = t ? 'Edit Task' : 'Add Task';
+    document.getElementById('dkTTitle').value = t ? t.title : '';
+    document.getElementById('dkTDesc').value = t ? t.description : '';
+    document.getElementById('dkTLink').value = t ? t.linkTemplate : '';
+    document.getElementById('dkTReward').value = t && t.rewardCoins != null ? t.rewardCoins : '';
+    document.getElementById('dkTSort').value = t ? t.sortOrder : 0;
+    document.getElementById('dkTStatus').value = t ? t.status : 'active';
+    document.getElementById('dkTaskErr').style.display = 'none';
+    dkTaskModal.classList.add('show');
+  }
+  function dkCloseTask(){ dkTaskModal.classList.remove('show'); }
+  document.getElementById('dkAddTaskBtn').addEventListener('click', () => dkOpenTask(null));
+  document.getElementById('dkTaskCancel').addEventListener('click', dkCloseTask);
+  dkTaskModal.addEventListener('click', e => { if(e.target === dkTaskModal) dkCloseTask(); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') dkCloseTask(); });
+  document.getElementById('dkTaskSave').addEventListener('click', async () => {
+    const btn = document.getElementById('dkTaskSave');
+    const err = document.getElementById('dkTaskErr');
+    err.style.display = 'none'; btn.disabled = true;
+    try{
+      await postJSON('/api/admin/desk-tasks', {
+        action: 'save', id: dkEditingId,
+        title: document.getElementById('dkTTitle').value,
+        description: document.getElementById('dkTDesc').value,
+        linkTemplate: document.getElementById('dkTLink').value,
+        rewardCoins: document.getElementById('dkTReward').value,
+        sortOrder: document.getElementById('dkTSort').value,
+        status: document.getElementById('dkTStatus').value
+      });
+      dkCloseTask(); dkLoadTasks();
+    }catch(ex){ err.textContent = ex.message; err.style.display = 'block'; }
+    btn.disabled = false;
+  });
+
+  // --- withdrawals ---
+  document.getElementById('dkWdStatus').addEventListener('change', dkLoadWithdrawals);
+  document.getElementById('dkWdSearch').addEventListener('input', () => { clearTimeout(dkWdTimer); dkWdTimer = setTimeout(dkLoadWithdrawals, 350); });
+  async function dkLoadWithdrawals(){
+    const body = document.getElementById('dkWdBody');
+    body.innerHTML = '<tr><td colspan="9">Loading…</td></tr>';
+    try{
+      const params = new URLSearchParams({ status: document.getElementById('dkWdStatus').value });
+      const q = document.getElementById('dkWdSearch').value.trim();
+      if(q) params.set('search', q);
+      dkWdData = (await getJSON('/api/admin/desk-withdrawals?' + params)).withdrawals || [];
+      if(!dkWdData.length){ body.innerHTML = '<tr><td colspan="9">No withdrawal requests found</td></tr>'; return; }
+      body.innerHTML = dkWdData.map(w => (
+        '<tr class="data-row" style="cursor:default;">' +
+          '<td class="cell-primary">' + escapeHTML(w.teamEmail) + '</td>' +
+          '<td style="text-transform:capitalize;">' + escapeHTML(w.method) + '</td>' +
+          '<td class="cell-mono" data-copy="' + escapeHTML(w.address) + '" onclick="copyAddress(this)">' + escapeHTML(shortAddress(w.address)) + '</td>' +
+          '<td>' + Number(w.coinsUsed).toLocaleString() + '</td>' +
+          '<td>' + fmtMoney(w.amountUsd) + '</td>' +
+          '<td>' + statusPillHTML(w.status) + '</td>' +
+          '<td>' + fmtWhen(w.createdAt) + '</td>' +
+          '<td>' + (w.updatedAt ? fmtWhen(w.updatedAt) : '—') + '</td>' +
+          '<td style="text-align:right;">' + (w.status === 'pending'
+            ? '<div class="row-actions" style="justify-content:flex-end;">' +
+                '<button class="btn btn-green btn-xs" data-dk-ok="' + w.id + '">Approve</button>' +
+                '<button class="btn btn-red btn-xs" data-dk-no="' + w.id + '">Reject</button></div>'
+            : '—') + '</td>' +
+        '</tr>'
+      )).join('');
+      body.querySelectorAll('[data-dk-ok]').forEach(b => b.addEventListener('click', () => dkConfirmWd(b.dataset.dkOk, 'completed')));
+      body.querySelectorAll('[data-dk-no]').forEach(b => b.addEventListener('click', () => dkConfirmWd(b.dataset.dkNo, 'rejected')));
+    }catch(ex){
+      body.innerHTML = '<tr><td colspan="9">Could not load withdrawals. Please try again.</td></tr>';
+    }
+  }
+  function dkConfirmWd(id, status){
+    const w = dkWdData.find(x => x.id === id);
+    const info = fmtMoney(w.amountUsd) + ' · ' + w.method + ' · ' + w.address;
+    document.getElementById('confirmTitle').textContent = 'আপনি নিশ্চিত?';
+    document.getElementById('confirmSub').textContent = status === 'completed'
+      ? 'Approved মার্ক করা হবে। টাকা আসলে পাঠানোর পরেই কনফার্ম করুন। ' + info
+      : 'Reject করা হবে এবং coins টিমের balance-এ ফেরত যাবে। ' + info;
+    pendingConfirmAction = async () => {
+      const okBtn = document.getElementById('confirmOkBtn');
+      okBtn.disabled = true; okBtn.textContent = 'Working…';
+      try{
+        await postJSON('/api/admin/desk-withdrawals-update', { id, status });
+        closeConfirm(); dkLoadWithdrawals();
+      }catch(ex){ alert(ex.message); }
+      finally{ okBtn.disabled = false; okBtn.textContent = 'Confirm'; }
+    };
+    confirmModal.classList.add('show');
+  }
+
+  // --- teams ---
+  document.getElementById('dkTeamSearch').addEventListener('input', () => { clearTimeout(dkTeamTimer); dkTeamTimer = setTimeout(dkLoadTeams, 350); });
+  async function dkLoadTeams(){
+    const body = document.getElementById('dkTeamsBody');
+    body.innerHTML = '<tr><td colspan="6">Loading…</td></tr>';
+    try{
+      const q = document.getElementById('dkTeamSearch').value.trim();
+      const teams = (await getJSON('/api/admin/desk-teams' + (q ? '?search=' + encodeURIComponent(q) : ''))).teams || [];
+      if(!teams.length){ body.innerHTML = '<tr><td colspan="6">No teams yet</td></tr>'; return; }
+      body.innerHTML = teams.map(t => (
+        '<tr class="data-row" data-email="' + escapeHTML(t.email) + '">' +
+          '<td class="cell-primary">' + escapeHTML(t.email) + '</td>' +
+          '<td>' + t.memberCount + '</td>' +
+          '<td>' + Number(t.netCoins).toLocaleString() + ' coins</td>' +
+          '<td>' + Number(t.withdrawnCoins).toLocaleString() + ' coins</td>' +
+          '<td>' + Number(t.balanceCoins).toLocaleString() + ' coins<div class="cell-secondary">' + fmtMoney(t.balanceUsd) + '</div></td>' +
+          '<td>' + fmtWhen(t.createdAt) + '</td>' +
+        '</tr>'
+      )).join('');
+      body.querySelectorAll('tr.data-row').forEach(row => row.addEventListener('click', () => dkOpenTeam(row.dataset.email)));
+    }catch(ex){
+      body.innerHTML = '<tr><td colspan="6">Could not load teams. Please try again.</td></tr>';
+    }
+  }
+  async function dkOpenTeam(email){
+    openDetailModal('Loading…');
+    try{
+      const members = (await getJSON('/api/admin/desk-teams?email=' + encodeURIComponent(email))).members || [];
+      openDetailModal(
+        '<div class="detail-name">' + escapeHTML(email) + '</div>' +
+        '<div class="detail-sub-title">Members (' + members.length + ')</div>' +
+        (members.length ? members.map(m => (
+          '<div class="mini-row"><div><div class="cell-primary">' + escapeHTML(m.label || 'No label') + '</div>' +
+          '<div class="cell-mono" data-copy="' + escapeHTML(m.id) + '" onclick="copyAddress(this)">' + escapeHTML(m.id) + '</div></div>' +
+          '<div style="text-align:right;">' + Number(m.netCoins).toLocaleString() + ' coins<div class="cell-secondary">' + fmtMoney(m.netUsd) + '</div></div></div>'
+        )).join('') : '<div class="mini-row">No members yet</div>')
+      );
+    }catch(ex){ openDetailModal('Could not load members.'); }
+  }
+
+  // --- settings ---
+  async function dkLoadSettings(){
+    try{
+      const s = await getJSON('/api/admin/desk-settings');
+      document.getElementById('dkCoinsPerUsd').value = s.coinsPerUsd;
+      document.getElementById('dkMinWithdraw').value = s.minWithdrawUsd;
+    }catch(ex){}
+  }
+  document.getElementById('dkSaveSettingsBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('dkSaveSettingsBtn');
+    const err = document.getElementById('dkSettingsErr');
+    err.style.display = 'none'; btn.disabled = true;
+    try{
+      await postJSON('/api/admin/desk-settings', {
+        coinsPerUsd: document.getElementById('dkCoinsPerUsd').value,
+        minWithdrawUsd: document.getElementById('dkMinWithdraw').value
+      });
+      btn.textContent = 'Saved ✓';
+      setTimeout(() => { btn.textContent = 'Save'; }, 1500);
+    }catch(ex){ err.textContent = ex.message; err.style.display = 'block'; }
+    btn.disabled = false;
   });
 
   // ---------- boot ----------
