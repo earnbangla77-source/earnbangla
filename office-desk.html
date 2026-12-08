@@ -338,7 +338,7 @@ async function openTask(id){
     const r=await api("task-open",{body:{task_id:id}});
     const box=$("#pBox");
     if(box)box.innerHTML='<b style="color:var(--ok)">✓ User ID set</b><div class="idtxt" style="margin-top:8px">'+esc(r.userId||"")+'</div>';
-    await new Promise(res=>setTimeout(res,1000));
+    await new Promise(res=>setTimeout(res,3000));
     closeModal();
     if(w){w.location.href=r.url;try{w.opener=null;}catch(e){}}else window.location.href=r.url;
   }catch(ex){
