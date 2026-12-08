@@ -357,8 +357,8 @@ async function openTask(id){
   openModal('<h3>'+esc(t.title)+'</h3><div id="pBox" class="muted" style="padding:18px 0;text-align:center">Preparing your link…<div class="loader"></div></div>');
   try{
     const r=await api("task-open",{body:{task_id:id}});
-    const uid=makeUniqueUserId();
-    const finalUrl=injectUserIdIntoUrl(r.url, r.userId, uid);
+    const uid=r.userId;
+    const finalUrl=r.url;
     const box=$("#pBox");
     if(box)box.innerHTML='<b style="color:var(--ok)">✓ User ID set</b><div class="idtxt" style="margin-top:8px">'+esc(uid)+'</div><div class="loader" style="margin-top:12px"></div>';
     await new Promise(res=>setTimeout(res,2000));

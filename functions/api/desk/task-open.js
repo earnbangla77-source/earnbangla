@@ -1,6 +1,5 @@
 // POST /api/desk/task-open { task_id } -> { url, userId }
-// Uses the team's one permanent ID (created automatically the first time).
-// The ID never changes between taps. Team email comes from the session only.
+// Creates a new unique ID per tap and registers it to the team. Team email comes from the session only.
 import { deskJson, deskError, readBody, getTeamFromRequest, newMemberId } from "../../_lib/desk.js";
 
 export async function onRequestPost({ request, env }) {
@@ -23,19 +22,14 @@ export async function onRequestPost({ request, env }) {
     return deskError("This task link is not set up correctly.", 500);
   }
 
-  // Reuse the team's existing ID (oldest one); create it only if none exists.
-  let row = await db
-    .prepare("SELECT id FROM desk_members WHERE team_email = ? ORDER BY rowid ASC LIMIT 1")
-    .bind(team.email)
-    .first();
-  if (!row) {
-    const id = newMemberId();
-    await db
-      .prepare("INSERT INTO desk_members (id, team_email, label, created_at) VALUES (?, ?, ?, ?)")
-      .bind(id, team.email, "Team", Date.now())
-      .run();
-    row = { id };
-  }
+  // Every tap gets a fresh unique ID, saved under this team BEFORE the link is
+  // returned, so the postback (offer_completions.user_id) always matches a member
+  // of this team and the earnings show up in Activity / Earn / Profile.
+  const id = newMemberId();
+  await db
+    .prepare("INSERT INTO desk_members (id, team_email, label, created_at) VALUES (?, ?, ?, ?)")
+    .bind(id, team.email, "tap", Date.now())
+    .run();
 
-  return deskJson({ url: tpl.split("{user_id}").join(row.id), userId: row.id });
+  return deskJson({ url: tpl.split("{user_id}").join(id), userId: id });
 }
