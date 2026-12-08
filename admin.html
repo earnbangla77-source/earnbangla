@@ -261,6 +261,8 @@
   textarea.login-input{resize:vertical;min-height:70px;}
   .dk-tab-sub{display:none;}
   .dk-tab-sub.show{display:block;}
+  .tab-btn .dk-badge{background:var(--orange);color:#fff;font-weight:800;}
+  .dk-tf{display:flex;gap:8px;flex-wrap:wrap;}
 
   /* Coming soon */
   .coming-soon{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:70px 20px;gap:14px;}
@@ -670,7 +672,7 @@
           <div class="tab-row" id="dkTabs">
             <button class="tab-btn active" data-dtab="tasks">Tasks</button>
             <button class="tab-btn" data-dtab="withdrawals">Withdrawals</button>
-            <button class="tab-btn" data-dtab="teams">Teams</button>
+            <button class="tab-btn" data-dtab="teams">Teams <span class="badge dk-badge" id="dkPendingBadge" style="display:none;">0</span></button>
             <button class="tab-btn" data-dtab="settings">Settings</button>
           </div>
 
@@ -714,16 +716,23 @@
           <!-- teams -->
           <div class="dk-tab-sub" id="dkTeams">
             <div class="tab-row" style="padding-top:0;">
+              <div class="dk-tf" id="dkTeamFilters">
+                <button class="tab-btn active" data-tstatus="all" type="button">All</button>
+                <button class="tab-btn" data-tstatus="pending" type="button">Pending <span class="badge dk-badge" id="dkTfPending" style="display:none;">0</span></button>
+                <button class="tab-btn" data-tstatus="approved" type="button">Approved</button>
+                <button class="tab-btn" data-tstatus="paused" type="button">Paused</button>
+              </div>
               <div class="tab-spacer"></div>
               <div class="search-wrap">
                 <svg class="icon"><use href="#i-search"></use></svg>
                 <input type="text" id="dkTeamSearch" placeholder="Search by team email…">
               </div>
             </div>
+            <div class="dk-note" style="padding:0 22px 12px;margin-top:0;">নতুন টিম OTP দিয়ে সাইন-আপ করলে <b>Pending</b> থাকে — আপনি Approve না করা পর্যন্ত Office Desk-এ ঢুকতে পারে না। Approved টিমকে যেকোনো সময় Pause করা যায়।</div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Team</th><th>Members</th><th>Net earned</th><th>Withdrawn</th><th>Balance</th><th>Joined</th></tr></thead>
-                <tbody id="dkTeamsBody"><tr><td colspan="6">Loading…</td></tr></tbody>
+                <thead><tr><th>Team</th><th>Members</th><th>Net earned</th><th>Withdrawn</th><th>Balance</th><th>Joined</th><th>Status</th><th style="text-align:right;">Action</th></tr></thead>
+                <tbody id="dkTeamsBody"><tr><td colspan="8">Loading…</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -1229,6 +1238,7 @@
     });
   });
   function dkReload(){
+    if(dkTab !== 'teams') dkRefreshPendingBadge();
     if(dkTab === 'tasks') dkLoadTasks();
     else if(dkTab === 'withdrawals') dkLoadWithdrawals();
     else if(dkTab === 'teams') dkLoadTeams();
@@ -1368,36 +1378,117 @@
     confirmModal.classList.add('show');
   }
 
-  // --- teams ---
+  // --- teams (approval flow: pending -> approved <-> paused) ---
+  // API contract:
+  //   GET  /api/admin/desk-teams[?search=]  -> { teams:[{ email, status:'pending'|'approved'|'paused', memberCount, netCoins, withdrawnCoins, balanceCoins, balanceUsd, createdAt }] }
+  //   POST /api/admin/desk-team-status      -> { email, status:'approved'|'paused' }
+  // A team with no `status` field is treated as 'approved' so old data keeps working.
+  let dkTeamsAll = [], dkTeamFilter = 'all', dkPendingCount = 0;
+
+  function dkTeamStatus(t){ return (t.status === 'pending' || t.status === 'paused') ? t.status : 'approved'; }
+  function dkTeamPillHTML(status){
+    const m = { pending: ['Pending', 'st-pending'], approved: ['Approved', 'st-completed'], paused: ['Paused', 'st-rejected'] }[status];
+    return '<span class="status-pill ' + m[1] + '">' + m[0] + '</span>';
+  }
+  function dkShowPendingBadges(){
+    ['dkPendingBadge', 'dkTfPending'].forEach(id => {
+      const el = document.getElementById(id);
+      el.textContent = dkPendingCount;
+      el.style.display = dkPendingCount > 0 ? 'inline-block' : 'none';
+    });
+  }
+  async function dkRefreshPendingBadge(){
+    try{
+      const teams = (await getJSON('/api/admin/desk-teams')).teams || [];
+      dkPendingCount = teams.filter(t => dkTeamStatus(t) === 'pending').length;
+      dkShowPendingBadges();
+    }catch(ex){}
+  }
+
   document.getElementById('dkTeamSearch').addEventListener('input', () => { clearTimeout(dkTeamTimer); dkTeamTimer = setTimeout(dkLoadTeams, 350); });
+  document.querySelectorAll('#dkTeamFilters .tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#dkTeamFilters .tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      dkTeamFilter = btn.dataset.tstatus;
+      dkRenderTeams();
+    });
+  });
+
   async function dkLoadTeams(){
     const body = document.getElementById('dkTeamsBody');
-    body.innerHTML = '<tr><td colspan="6">Loading…</td></tr>';
+    body.innerHTML = '<tr><td colspan="8">Loading…</td></tr>';
     try{
       const q = document.getElementById('dkTeamSearch').value.trim();
-      const teams = (await getJSON('/api/admin/desk-teams' + (q ? '?search=' + encodeURIComponent(q) : ''))).teams || [];
-      if(!teams.length){ body.innerHTML = '<tr><td colspan="6">No teams yet</td></tr>'; return; }
-      body.innerHTML = teams.map(t => (
-        '<tr class="data-row" data-email="' + escapeHTML(t.email) + '">' +
+      dkTeamsAll = (await getJSON('/api/admin/desk-teams' + (q ? '?search=' + encodeURIComponent(q) : ''))).teams || [];
+      if(q) dkRefreshPendingBadge();   // a search only returns some teams, so count pending from the full list
+      else { dkPendingCount = dkTeamsAll.filter(t => dkTeamStatus(t) === 'pending').length; dkShowPendingBadges(); }
+      dkRenderTeams();
+    }catch(ex){
+      body.innerHTML = '<tr><td colspan="8">Could not load teams. Please try again.</td></tr>';
+    }
+  }
+
+  function dkRenderTeams(){
+    const body = document.getElementById('dkTeamsBody');
+    let list = dkTeamsAll.filter(t => dkTeamFilter === 'all' || dkTeamStatus(t) === dkTeamFilter);
+    if(dkTeamFilter === 'all'){
+      const rank = { pending: 0, paused: 1, approved: 2 };   // waiting-for-approval teams first
+      list = list.map((t, i) => [t, i]).sort((a, b) => (rank[dkTeamStatus(a[0])] - rank[dkTeamStatus(b[0])]) || (a[1] - b[1])).map(x => x[0]);
+    }
+    if(!list.length){
+      body.innerHTML = '<tr><td colspan="8">' + (dkTeamFilter === 'all' ? 'No teams yet' : 'No ' + dkTeamFilter + ' teams') + '</td></tr>';
+      return;
+    }
+    body.innerHTML = list.map(t => {
+      const stt = dkTeamStatus(t);
+      const act = stt === 'pending'
+        ? '<button class="btn btn-green btn-xs" data-dk-tset="approved" data-email="' + escapeHTML(t.email) + '">Approve</button>'
+        : stt === 'approved'
+          ? '<button class="btn btn-red btn-xs" data-dk-tset="paused" data-email="' + escapeHTML(t.email) + '">Pause</button>'
+          : '<button class="btn btn-green btn-xs" data-dk-tset="approved" data-email="' + escapeHTML(t.email) + '">Resume</button>';
+      return '<tr class="data-row" data-email="' + escapeHTML(t.email) + '">' +
           '<td class="cell-primary">' + escapeHTML(t.email) + '</td>' +
           '<td>' + t.memberCount + '</td>' +
           '<td>' + Number(t.netCoins).toLocaleString() + ' coins</td>' +
           '<td>' + Number(t.withdrawnCoins).toLocaleString() + ' coins</td>' +
           '<td>' + Number(t.balanceCoins).toLocaleString() + ' coins<div class="cell-secondary">' + fmtMoney(t.balanceUsd) + '</div></td>' +
           '<td>' + fmtWhen(t.createdAt) + '</td>' +
-        '</tr>'
-      )).join('');
-      body.querySelectorAll('tr.data-row').forEach(row => row.addEventListener('click', () => dkOpenTeam(row.dataset.email)));
+          '<td>' + dkTeamPillHTML(stt) + '</td>' +
+          '<td style="text-align:right;">' + act + '</td>' +
+        '</tr>';
+    }).join('');
+    body.querySelectorAll('tr.data-row').forEach(row => row.addEventListener('click', () => dkOpenTeam(row.dataset.email)));
+    body.querySelectorAll('[data-dk-tset]').forEach(b => b.addEventListener('click', e => {
+      e.stopPropagation();   // don't open the members modal
+      dkSetTeamStatus(b.dataset.email, b.dataset.dkTset, b);
+    }));
+  }
+
+  async function dkSetTeamStatus(email, status, btn){
+    btn.disabled = true;
+    try{
+      await postJSON('/api/admin/desk-team-status', { email: email, status: status });
+      const t = dkTeamsAll.find(x => x.email === email);
+      if(t){
+        if(dkTeamStatus(t) === 'pending' && status !== 'pending') dkPendingCount = Math.max(0, dkPendingCount - 1);
+        t.status = status;
+      }
+      dkShowPendingBadges();
+      dkRenderTeams();
     }catch(ex){
-      body.innerHTML = '<tr><td colspan="6">Could not load teams. Please try again.</td></tr>';
+      alert(ex.message);
+      btn.disabled = false;
     }
   }
+
   async function dkOpenTeam(email){
     openDetailModal('Loading…');
     try{
       const members = (await getJSON('/api/admin/desk-teams?email=' + encodeURIComponent(email))).members || [];
+      const tm = dkTeamsAll.find(x => x.email === email);
       openDetailModal(
         '<div class="detail-name">' + escapeHTML(email) + '</div>' +
+        (tm ? '<div style="margin-top:8px;">' + dkTeamPillHTML(dkTeamStatus(tm)) + '</div>' : '') +
         '<div class="detail-sub-title">Members (' + members.length + ')</div>' +
         (members.length ? members.map(m => (
           '<div class="mini-row"><div><div class="cell-primary">' + escapeHTML(m.label || 'No label') + '</div>' +
