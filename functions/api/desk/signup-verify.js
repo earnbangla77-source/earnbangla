@@ -1,7 +1,7 @@
 // POST /api/desk/signup-verify  { email, otp, password }
 import {
-  deskJson, deskError, readBody, normEmail, isValidEmail, isValidPassword,
-  MIN_PASSWORD_LENGTH, consumeOtp, createDeskSession, deskCookieHeader,
+  deskJson, readBody, normEmail, isValidEmail, isValidPassword,
+  MIN_PASSWORD_LENGTH, consumeOtp, TEAM_STATUS_MESSAGES, deskError,
 } from "../../_lib/desk.js";
 import { hashPassword } from "../../_lib/auth.js";
 
@@ -24,13 +24,15 @@ export async function onRequestPost({ request, env }) {
   const { hash, salt } = await hashPassword(password);
   try {
     await db
-      .prepare("INSERT INTO desk_teams (email, password_hash, salt, email_verified, created_at) VALUES (?, ?, ?, 1, ?)")
+      .prepare("INSERT INTO desk_teams (email, password_hash, salt, email_verified, status, created_at) VALUES (?, ?, ?, 1, 'pending', ?)")
       .bind(email, hash, salt, Date.now())
       .run();
   } catch (ex) {
     return deskError("This email already has an account. Please sign in.", 409);
   }
 
-  const s = await createDeskSession(db, email);
-  return deskJson({ ok: true, email }, 200, { "Set-Cookie": deskCookieHeader(s.id, s.expiresAt) });
+  // New teams are 'pending': NO session/cookie is created, so they can't get in until the
+  // admin approves them (admin panel -> Office Desk -> Teams). The account itself IS saved.
+  // Sent as 403 with a clear message so the existing signup form shows it as the notice.
+  return deskJson({ ok: false, pending: true, email, error: TEAM_STATUS_MESSAGES.pending }, 403);
 }

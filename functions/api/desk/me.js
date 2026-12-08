@@ -1,8 +1,13 @@
 // GET /api/desk/me  -> { email } or 401
-import { deskJson, deskError, getTeamFromRequest } from "../../_lib/desk.js";
+// A pending/paused team gets 401 too (so the page sends them to the sign-in screen),
+// with `status` + a message so the page can say why.
+import { deskJson, deskError, getDeskSession, TEAM_STATUS_MESSAGES } from "../../_lib/desk.js";
 
 export async function onRequestGet({ request, env }) {
-  const team = await getTeamFromRequest(request, env.DB);
-  if (!team) return deskError("Not signed in.", 401);
-  return deskJson({ email: team.email });
+  const s = await getDeskSession(request, env.DB);
+  if (!s) return deskError("Not signed in.", 401);
+  if (s.status !== "approved") {
+    return deskJson({ error: TEAM_STATUS_MESSAGES[s.status] || TEAM_STATUS_MESSAGES.pending, status: s.status }, 401);
+  }
+  return deskJson({ email: s.email });
 }

@@ -95,13 +95,30 @@ export function getDeskSessionId(request) {
   }
 }
 
-// Returns { email } for the current request's desk session, or null.
-// The team email ALWAYS comes from here — never from the client.
-export async function getTeamFromRequest(request, db) {
+// ---------- team approval status ----------
+// desk_teams.status: 'pending' (just signed up, waiting for admin) | 'approved' | 'paused'.
+// Only 'approved' teams can use the Desk. Pending/paused teams are blocked in ONE place
+// (getTeamFromRequest below), so every /api/desk/* endpoint that uses it (earnings, tasks,
+// members, withdraw, ...) is locked automatically — including teams that were already
+// signed in when the admin paused them.
+export const TEAM_STATUS_MESSAGES = {
+  pending: "Your account is waiting for admin approval. You'll be able to sign in once it is approved.",
+  paused: "Your account has been paused by the admin. Please contact support.",
+};
+
+// Returns { email, status } for the current request's desk session (ANY team status),
+// or null if there is no valid session. Used by /api/desk/me so it can tell the page
+// WHY a pending/paused team is locked out.
+export async function getDeskSession(request, db) {
   const sid = getDeskSessionId(request);
   if (!sid) return null;
   const s = await db
-    .prepare("SELECT team_email, expires_at FROM desk_sessions WHERE id = ?")
+    .prepare(
+      `SELECT s.team_email, s.expires_at, t.status
+       FROM desk_sessions s
+       JOIN desk_teams t ON t.email = s.team_email
+       WHERE s.id = ?`
+    )
     .bind(sid)
     .first();
   if (!s) return null;
@@ -109,7 +126,16 @@ export async function getTeamFromRequest(request, db) {
     await deleteDeskSession(db, sid);
     return null;
   }
-  return { email: s.team_email };
+  return { email: s.team_email, status: s.status || "approved" };
+}
+
+// Returns { email } for the current request's desk session ONLY if the team is approved,
+// otherwise null (every endpoint then answers 401 "Not signed in").
+// The team email ALWAYS comes from here — never from the client.
+export async function getTeamFromRequest(request, db) {
+  const s = await getDeskSession(request, db);
+  if (!s || s.status !== "approved") return null;
+  return { email: s.email };
 }
 
 // ---------- settings ----------

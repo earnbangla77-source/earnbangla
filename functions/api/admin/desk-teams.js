@@ -58,7 +58,7 @@ export async function onRequestGet(context) {
 
     const { results } = await db
       .prepare(
-        `SELECT t.email, t.created_at,
+        `SELECT t.email, t.created_at, t.status,
            (SELECT COUNT(*) FROM desk_members m WHERE m.team_email = t.email) AS member_count,
            ${netEarnedSql("t.email")} AS net_coins,
            ${withdrawnSql("t.email")} AS withdrawn_coins
@@ -73,6 +73,7 @@ export async function onRequestGet(context) {
         const balance = r.net_coins - r.withdrawn_coins;
         return {
           email: r.email,
+          status: r.status || "approved",
           createdAt: r.created_at,
           memberCount: r.member_count,
           netCoins: r.net_coins,
