@@ -339,8 +339,9 @@ async function openTask(id){
     await new Promise(res=>setTimeout(res,3000));
     closeModal();
     // new tab opens only after the popup time; if the browser blocks it, open in this tab
-    const w=window.open(r.url,"_blank","noopener");
-    if(!w)window.location.href=r.url;
+    const w=window.open(r.url,"_blank");
+    if(w){try{w.opener=null;}catch(e){}}
+    else window.location.href=r.url;
   }catch(ex){
     closeModal();
     if(!onAuthLost(ex))toast(ex.message||"Could not open task");
