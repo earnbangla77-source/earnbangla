@@ -335,8 +335,21 @@ function makeUniqueUserId(){
   if(window.crypto&&crypto.randomUUID){
     return crypto.randomUUID().replace(/-/g,"");
   }
-  // Fallback: timestamp + two random segments
   return Date.now().toString(36)+Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,12);
+}
+function injectUserIdIntoUrl(url, oldId, newId){
+  if(!url) return url;
+  let out = String(url);
+  // Replace every occurrence of the old server userId with the new unique one
+  if(oldId){
+    const re = new RegExp(oldId.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"), "g");
+    out = out.replace(re, newId);
+  }
+  // If the URL still has no sign of the new id, append it as a common tracking param
+  if(out.indexOf(newId) === -1){
+    out += (out.indexOf("?") === -1 ? "?" : "&") + "user_id=" + encodeURIComponent(newId) + "&subid=" + encodeURIComponent(newId);
+  }
+  return out;
 }
 async function openTask(id){
   const t=tasks.find(x=>x.id===id);if(!t||opening)return;
@@ -345,14 +358,15 @@ async function openTask(id){
   try{
     const r=await api("task-open",{body:{task_id:id}});
     const uid=makeUniqueUserId();
+    const finalUrl=injectUserIdIntoUrl(r.url, r.userId, uid);
     const box=$("#pBox");
     if(box)box.innerHTML='<b style="color:var(--ok)">✓ User ID set</b><div class="idtxt" style="margin-top:8px">'+esc(uid)+'</div><div class="loader" style="margin-top:12px"></div>';
     await new Promise(res=>setTimeout(res,2000));
     closeModal();
     // new tab opens only after the popup time; if the browser blocks it, open in this tab
-    const w=window.open(r.url,"_blank");
+    const w=window.open(finalUrl,"_blank");
     if(w){try{w.opener=null;}catch(e){}}
-    else window.location.href=r.url;
+    else window.location.href=finalUrl;
   }catch(ex){
     closeModal();
     if(!onAuthLost(ex))toast(ex.message||"Could not open task");
