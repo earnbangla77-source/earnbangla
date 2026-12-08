@@ -337,6 +337,72 @@
     *{animation-duration:0.01ms !important;transition-duration:0.01ms !important;}
   }
   a:focus-visible,button:focus-visible{outline:2px solid var(--orange);outline-offset:2px;}
+
+  /* ===== Activity Log (merged from admin-activity.html; everything scoped to #viewActivity) ===== */
+  #viewActivity .act-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;}
+  #viewActivity .act-updated{font-size:12px;color:var(--text-dim);margin-right:4px;}
+  #viewActivity .act-btn{background:var(--panel);border:1px solid var(--border);color:var(--text);font:700 13px 'Manrope',sans-serif;padding:8px 14px;border-radius:10px;cursor:pointer;}
+  #viewActivity .act-btn:hover{background:var(--panel-2);}
+  #viewActivity .act-btn.on{border-color:rgba(58,208,122,.5);color:var(--green);}
+  #viewActivity .act-panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--sh-sm);position:relative;}
+  #viewActivity .act-err{display:none;background:rgba(255,61,30,.12);border:1px solid rgba(255,61,30,.3);color:#ff8a73;border-radius:12px;padding:12px 16px;font-size:13.5px;}
+
+  /* hero */
+  #viewActivity .act-hero{overflow:hidden;}
+  #viewActivity .act-hero::before{content:"";position:absolute;right:-80px;top:-80px;width:260px;height:260px;background:radial-gradient(circle,rgba(255,122,26,.18),transparent 70%);pointer-events:none;}
+  #viewActivity .act-status{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:100px;font-size:13px;font-weight:800;margin-bottom:14px;}
+  #viewActivity .act-status i{width:9px;height:9px;border-radius:50%;background:currentColor;}
+  #viewActivity .act-status.ok{background:rgba(58,208,122,.14);color:var(--green);}
+  #viewActivity .act-status.ok i{animation:actPulse 1.6s infinite;}
+  #viewActivity .act-status.slow{background:rgba(255,122,26,.14);color:var(--orange);}
+  #viewActivity .act-status.dead{background:rgba(255,61,30,.14);color:var(--red);}
+  @keyframes actPulse{0%{box-shadow:0 0 0 0 rgba(58,208,122,.6)}100%{box-shadow:0 0 0 9px rgba(58,208,122,0)}}
+  #viewActivity .act-hero-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:end;position:relative;}
+  #viewActivity .act-lbl{font-size:12.5px;color:var(--text-faint);font-weight:700;}
+  #viewActivity .act-big{font-family:'Sora',sans-serif;font-size:44px;font-weight:800;line-height:1.1;margin:2px 0;}
+  #viewActivity .act-big small{font-size:16px;color:var(--text-dim);font-weight:700;}
+  #viewActivity .act-usd{color:var(--green);font-weight:800;font-size:15px;}
+  #viewActivity .act-mini{display:flex;gap:22px;margin-top:14px;flex-wrap:wrap;}
+  #viewActivity .act-mini b{display:block;font-family:'Sora',sans-serif;font-size:19px;}
+  #viewActivity .act-chart-t{font-size:12.5px;color:var(--text-faint);font-weight:700;margin-bottom:6px;}
+  #viewActivity .act-bars{display:flex;align-items:flex-end;gap:3px;height:110px;}
+  #viewActivity .act-bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative;}
+  #viewActivity .act-bar div{width:100%;border-radius:4px 4px 0 0;background:var(--grad-orange);min-height:3px;transition:height .4s;}
+  #viewActivity .act-bar.zero div{background:#2a2a3d;}
+  #viewActivity .act-bar:hover::after{content:attr(data-tip);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#000;border:1px solid var(--border);padding:3px 8px;border-radius:6px;font-size:11px;white-space:nowrap;z-index:5;}
+  #viewActivity .act-axis{display:flex;gap:3px;margin-top:4px;}
+  #viewActivity .act-axis span{flex:1;text-align:center;font-size:9.5px;color:var(--text-faint);}
+
+  /* small stats */
+  #viewActivity .act-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  #viewActivity .act-stat .act-num{font-family:'Sora',sans-serif;font-size:22px;font-weight:800;}
+  #viewActivity .act-stat .act-sub{font-size:12.5px;color:var(--text-dim);}
+
+  /* filters + list */
+  #viewActivity .act-listwrap{display:flex;flex-direction:column;gap:10px;}
+  #viewActivity .act-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  #viewActivity .act-tab{background:var(--panel);border:1px solid var(--border);color:var(--text-dim);font:700 13px 'Manrope',sans-serif;padding:8px 14px;border-radius:100px;cursor:pointer;}
+  #viewActivity .act-tab.active{background:var(--grad-orange);color:#fff;border-color:transparent;}
+  #viewActivity .act-sel,#viewActivity .act-in{background:var(--panel);border:1px solid var(--border);color:var(--text);font:600 13px 'Manrope',sans-serif;padding:8px 12px;border-radius:10px;outline:none;}
+  #viewActivity .act-in{min-width:170px;}
+  #viewActivity .act-rsum{font-size:13px;color:var(--text-dim);font-weight:600;}
+  #viewActivity .act-rsum b{color:var(--green);}
+  #viewActivity .act-tbl{padding:6px 6px 10px;overflow-x:auto;}
+  #viewActivity .act-tbl table{min-width:640px;}
+  #viewActivity .act-tbl th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-faint);padding:10px 12px;border-bottom:1px solid var(--border);}
+  #viewActivity .act-tbl td{padding:11px 12px;text-align:left;color:var(--text);font-weight:500;font-size:14px;border-bottom:1px solid rgba(35,35,51,.6);vertical-align:middle;}
+  #viewActivity .act-tbl tr:last-child td{border-bottom:none;}
+  #viewActivity .act-tbl td.act-dim{color:var(--text-dim);}
+  #viewActivity .act-tbl td.act-coins{color:var(--green);font-weight:800;font-family:'Sora',sans-serif;white-space:nowrap;}
+  #viewActivity .act-tbl td.act-empty{text-align:center;color:var(--text-dim);padding:34px 10px;}
+  #viewActivity .act-offer{font-weight:700;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #viewActivity .act-pill{display:inline-block;margin-top:2px;padding:1px 9px;border-radius:100px;font-size:11px;font-weight:700;background:rgba(139,92,246,.15);color:var(--violet);text-transform:capitalize;}
+  #viewActivity .act-more{display:block;margin:14px auto 4px;}
+  @media(max-width:760px){
+    #viewActivity .act-hero-grid{grid-template-columns:1fr;}
+    #viewActivity .act-big{font-size:36px;}
+    #viewActivity .act-stats{grid-template-columns:1fr;}
+  }
 </style>
 </head>
 <body>
@@ -399,7 +465,7 @@
       <button class="side-link active" data-view="dashboard"><svg class="icon"><use href="#i-grid"></use></svg> Dashboard</button>
       <button class="side-link" data-view="payments"><svg class="icon"><use href="#i-swap"></use></svg> Payments</button>
       <button class="side-link" data-view="users"><svg class="icon"><use href="#i-users"></use></svg> Users</button>
-      <a href="admin-activity.html" class="side-link"><svg class="icon"><use href="#i-bars"></use></svg> Activity Log</a>
+      <button class="side-link" data-view="activity"><svg class="icon"><use href="#i-bars"></use></svg> Activity Log</button>
       <button class="side-link" data-view="offers"><svg class="icon"><use href="#i-sparkles"></use></svg> Offers</button>
       <button class="side-link" data-view="desk"><svg class="icon"><use href="#i-wallet"></use></svg> Office Desk</button>
       <button class="side-link" data-view="settings"><svg class="icon"><use href="#i-settings"></use></svg> Settings</button>
@@ -528,15 +594,63 @@
         </section>
       </div>
 
-      <!-- ===== ACTIVITY LOG (placeholder) ===== -->
+      <!-- ===== ACTIVITY LOG ===== -->
       <div class="page-inner" id="viewActivity" style="display:none;">
-        <section class="panel reveal">
-          <div class="coming-soon">
-            <div class="ic"><svg class="icon"><use href="#i-bars"></use></svg></div>
-            <h3>Coming soon</h3>
-            <p>Activity Log will show coin-earning events (offers completed, referral bonuses) once the Earn page's offerwall integration writes to <code>activity_log</code> — see PROJECT-STATUS.md "পরবর্তী কাজ".</p>
+        <div class="act-toolbar">
+          <span class="act-updated" id="actUpdated"></span>
+          <button class="act-btn on" id="actAutoBtn" type="button">Auto 30s</button>
+          <button class="act-btn" id="actRefreshBtn" type="button">↻ Refresh</button>
+        </div>
+        <div class="act-err" id="actErr"></div>
+
+        <!-- hero -->
+        <div class="act-panel act-hero">
+          <div class="act-status slow" id="actStatus"><i></i><span id="actStatusTxt">লোড হচ্ছে…</span></div>
+          <div class="act-hero-grid">
+            <div>
+              <div class="act-lbl">আজকের ইনকাম · <span id="actTodayDate"></span></div>
+              <div class="act-big"><span id="actH24Coins">—</span> <small>coins</small></div>
+              <div class="act-usd" id="actH24Usd"></div>
+              <div class="act-mini">
+                <div><b id="actH24Cnt">—</b><span class="act-lbl">অফার কমপ্লিট</span></div>
+                <div><b id="actH24Users">—</b><span class="act-lbl">ইউনিক ইউজার</span></div>
+                <div><b id="actH24Last">—</b><span class="act-lbl">শেষ ইনকাম</span></div>
+              </div>
+            </div>
+            <div>
+              <div class="act-chart-t">ঘণ্টাভিত্তিক কয়েন (বাংলাদেশ সময়, আজ)</div>
+              <div class="act-bars" id="actBars"></div>
+              <div class="act-axis" id="actAxis"></div>
+            </div>
           </div>
-        </section>
+        </div>
+
+        <!-- yesterday / month / average -->
+        <div class="act-stats">
+          <div class="act-panel act-stat"><div class="act-lbl">গতকালের ইনকাম · <span id="actYDate"></span></div><div class="act-num" id="actTCoins">—</div><div class="act-sub" id="actTSub"></div></div>
+          <div class="act-panel act-stat"><div class="act-lbl">এই মাসের ইনকাম</div><div class="act-num" id="actMCoins">—</div><div class="act-sub" id="actMSub"></div></div>
+          <div class="act-panel act-stat"><div class="act-lbl">এই মাসে গড় / অফার</div><div class="act-num" id="actAvg">—</div><div class="act-sub">coins per offer</div></div>
+        </div>
+
+        <!-- filters + list -->
+        <div class="act-listwrap">
+          <div class="act-filters">
+            <button class="act-tab active" data-r="today" type="button">আজ</button>
+            <button class="act-tab" data-r="yesterday" type="button">গতকাল</button>
+            <button class="act-tab" data-r="7d" type="button">৭ দিন</button>
+            <button class="act-tab" data-r="month" type="button">এই মাস</button>
+            <select class="act-sel" id="actProv"><option value="">সব প্রোভাইডার</option></select>
+            <input class="act-in" type="text" id="actQ" placeholder="ইউজার / অফার সার্চ…">
+          </div>
+          <div class="act-rsum" id="actRsum"></div>
+          <div class="act-panel act-tbl">
+            <table>
+              <thead><tr><th>অফার</th><th>ইউজার</th><th>কয়েন</th><th>তারিখ</th><th>সময়</th></tr></thead>
+              <tbody id="actRows"><tr><td colspan="5" class="act-empty">লোড হচ্ছে…</td></tr></tbody>
+            </table>
+            <button class="act-btn act-more" id="actMoreBtn" type="button" style="display:none;">আরও দেখাও</button>
+          </div>
+        </div>
       </div>
 
       <!-- ===== OFFERS (placeholder) ===== -->
@@ -1073,7 +1187,7 @@
     document.getElementById('adminLogin').style.display = 'none';
     document.getElementById('adminShell').style.display = 'block';
     const h = location.hash.slice(1);
-    switchView(['payments','users','offers','desk','settings'].includes(h) ? h : 'dashboard');
+    switchView(['payments','users','activity','offers','desk','settings'].includes(h) ? h : 'dashboard');
   }
   async function doLogin(){
     const btn = document.getElementById('loginBtn');
@@ -1316,6 +1430,112 @@
     }catch(ex){ err.textContent = ex.message; err.style.display = 'block'; }
     btn.disabled = false;
   });
+
+
+  // ---------- Activity Log (merged from admin-activity.html) ----------
+  (function(){
+    const COINS_PER_USD = 1000;
+    const st = { range:'today', provider:'', q:'', page:1 };
+    let auto = true, rowsAcc = [];
+    const $ = id => document.getElementById(id);
+    const nf = n => Number(n || 0).toLocaleString('en-US');
+    const usd = c => '≈ $' + (c / COINS_PER_USD).toFixed(2);
+    function t12(t){
+      const [h, m, s] = String(t || '0:0:0').split(':').map(Number);
+      return ((h % 12) || 12) + ':' + String(m).padStart(2, '0') + ':' + String(s || 0).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM');
+    }
+    function ago(sec){
+      if(sec < 60) return 'এইমাত্র';
+      const m = Math.floor(sec / 60); if(m < 60) return m + ' মিনিট আগে';
+      const h = Math.floor(m / 60);
+      if(h >= 24) return Math.floor(h / 24) + ' দিন ' + (h % 24) + ' ঘন্টা আগে';
+      return h + ' ঘন্টা ' + (m % 60) + ' মি. আগে';
+    }
+    function hLabel(h){ return (h % 12 || 12) + (h < 12 ? 'a' : 'p'); }
+
+    function renderSummary(d){
+      const s = d.summary.today;
+      const bdNow = new Date((d.nowTs + 6 * 3600) * 1000);
+      const dfmt = dt => dt.toLocaleDateString('bn-BD', { timeZone:'UTC', day:'numeric', month:'long' });
+      $('actTodayDate').textContent = dfmt(bdNow);
+      $('actYDate').textContent = dfmt(new Date(bdNow.getTime() - 86400000));
+      $('actH24Coins').textContent = nf(s.coins);
+      $('actH24Usd').textContent = usd(s.coins);
+      $('actH24Cnt').textContent = nf(s.count);
+      $('actH24Users').textContent = nf(s.users);
+      const el = $('actStatus');
+      const lastTs = d.summary.lastTs || s.lastTs;
+      if(!lastTs){
+        el.className = 'act-status dead'; $('actStatusTxt').textContent = 'কোনো ইনকাম পাওয়া যায়নি'; $('actH24Last').textContent = '—';
+      } else {
+        const sec = d.nowTs - lastTs, min = sec / 60;
+        $('actH24Last').textContent = ago(sec);
+        if(min <= 30){ el.className = 'act-status ok'; $('actStatusTxt').textContent = 'ইনকাম চলছে'; }
+        else if(min <= 180){ el.className = 'act-status slow'; $('actStatusTxt').textContent = 'ইনকাম ধীর — শেষ ইনকাম ' + ago(sec); }
+        else { el.className = 'act-status dead'; $('actStatusTxt').textContent = 'ইনকাম বন্ধ? শেষ ইনকাম ' + ago(sec); }
+      }
+      const hrs = d.hourlyToday || [];
+      const max = Math.max(1, ...hrs.map(b => b.coins));
+      $('actBars').innerHTML = hrs.map(b =>
+        '<div class="act-bar' + (b.coins ? '' : ' zero') + '" data-tip="' + hLabel(b.hour) + ' · ' + nf(b.coins) + ' coins · ' + b.count + ' অফার"><div style="height:' + (b.coins ? Math.max(4, b.coins / max * 100) : 3) + '%"></div></div>').join('');
+      $('actAxis').innerHTML = hrs.map((b, i) => '<span>' + (i % 3 === 0 ? hLabel(b.hour) : '') + '</span>').join('');
+
+      const t = d.summary.yesterday || { coins:0, count:0, users:0 }, m = d.summary.month;
+      $('actTCoins').textContent = nf(t.coins) + ' coins';
+      $('actTSub').textContent = usd(t.coins) + ' · ' + nf(t.count) + ' অফার · ' + nf(t.users) + ' ইউজার';
+      $('actMCoins').textContent = nf(m.coins) + ' coins';
+      $('actMSub').textContent = usd(m.coins) + ' · ' + nf(m.count) + ' অফার · ' + nf(m.users) + ' ইউজার';
+      $('actAvg').textContent = m.count ? nf(Math.round(m.coins / m.count)) : '—';
+
+      const sel = $('actProv'), cur = sel.value;
+      if(sel.options.length - 1 !== d.providers.length){
+        sel.innerHTML = '<option value="">সব প্রোভাইডার</option>' + d.providers.map(p => '<option>' + escapeHTML(p) + '</option>').join('');
+        sel.value = cur;
+      }
+    }
+
+    function renderList(d){
+      $('actRsum').innerHTML = 'মোট <b>' + nf(d.range.count) + '</b> টি ইনকাম · <b>' + nf(d.range.coins) + '</b> coins (' + usd(d.range.coins).slice(2) + ')';
+      $('actRows').innerHTML = rowsAcc.length ? rowsAcc.map(r =>
+        '<tr><td><div class="act-offer" title="' + escapeHTML(r.offer) + '">' + escapeHTML(r.offer || '—') + '</div><span class="act-pill">' + escapeHTML(r.provider) + '</span></td>' +
+        '<td>' + escapeHTML(r.username) + '</td><td class="act-coins">+' + nf(r.coins) + '</td>' +
+        '<td class="act-dim">' + escapeHTML(r.date) + '</td><td class="act-dim">' + t12(r.time) + '</td></tr>').join('')
+        : '<tr><td colspan="5" class="act-empty">এই রেঞ্জে কোনো ইনকাম নেই</td></tr>';
+      $('actMoreBtn').style.display = d.hasMore ? 'block' : 'none';
+    }
+
+    async function load(append){
+      if(!append){ st.page = 1; }
+      const p = new URLSearchParams({ range:st.range, provider:st.provider, q:st.q, page:st.page });
+      try{
+        const d = await getJSON('/api/admin/activity-log?' + p);   // getJSON already shows the login screen on 401
+        $('actErr').style.display = 'none';
+        if(!append){ renderSummary(d); rowsAcc = d.list; } else rowsAcc = rowsAcc.concat(d.list);
+        renderList(d);
+        $('actUpdated').textContent = 'আপডেট: ' + new Date().toLocaleTimeString('en-US');
+      }catch(e){
+        $('actErr').textContent = 'লোড করা যায়নি: ' + e.message; $('actErr').style.display = 'block';
+      }
+    }
+
+    document.querySelectorAll('#viewActivity .act-tab').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('#viewActivity .act-tab').forEach(x => x.classList.toggle('active', x === b));
+      st.range = b.dataset.r; load(false);
+    }));
+    $('actProv').addEventListener('change', e => { st.provider = e.target.value; load(false); });
+    let qt; $('actQ').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { st.q = e.target.value.trim(); load(false); }, 350); });
+    $('actMoreBtn').addEventListener('click', () => { st.page++; load(true); });
+    $('actRefreshBtn').addEventListener('click', () => load(false));
+    $('actAutoBtn').addEventListener('click', e => { auto = !auto; e.target.classList.toggle('on', auto); e.target.textContent = auto ? 'Auto 30s' : 'Auto off'; });
+
+    // auto-refresh only while the Activity Log tab is actually open and the admin is signed in
+    setInterval(() => {
+      if(auto && !document.hidden && currentView === 'activity' && document.getElementById('adminShell').style.display !== 'none') load(false);
+    }, 30000);
+
+    // hook into the existing view switcher (loads data on open + top-bar refresh button)
+    viewLoaders.activity = () => load(false);
+  })();
 
   // ---------- boot ----------
   (async function(){
