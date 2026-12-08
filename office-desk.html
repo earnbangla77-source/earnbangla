@@ -170,12 +170,7 @@ button{cursor:pointer;border:0;background:none}
       </div>
       <p class="muted small" style="margin-bottom:14px">Postbacks and chargebacks for your team's worker IDs. Latest 100.</p>
       <div id="activity" class="list"><div class="skel"></div></div>
-      <div class="row between" style="margin:28px 0 12px">
-        <h2 style="margin:0">Worker IDs</h2>
-        <button id="addM" class="btn sm">Add worker ID</button>
-      </div>
-      <p class="muted small" style="margin-bottom:14px">Each worker has one permanent ID. Send it to your worker; they paste it into a task card. IDs never change.</p>
-      <div id="members" class="list"><div class="skel"></div></div>
+      
     </section>
 
     <section id="v-profile" class="page hidden">
@@ -303,7 +298,7 @@ function tab(t){
   ["earn","activity","profile"].forEach(n=>$("#v-"+n).classList.toggle("hidden",n!==t));
   window.scrollTo(0,0);
   if(t==="earn"){loadEarn();loadTasks();}
-  if(t==="activity"){loadActivity();loadMembers();}
+  if(t==="activity")loadActivity();
   if(t==="profile")loadProfile();
 }
 $$("#nav button,#tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
@@ -332,28 +327,25 @@ async function loadTasks(){
   box.innerHTML=tasks.map((t,i)=>'<button class="task t'+(i%5)+'" data-id="'+esc(t.id)+'"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ICONS[i%5]+'</svg></span><h3>'+esc(t.title)+'</h3><p>'+esc(t.description||"")+'</p>'+(t.rewardCoins?'<span class="chip">+'+fmtN(t.rewardCoins)+' coins</span>':'')+'</button>').join("");
   $$("#tasks .task").forEach(b=>b.onclick=()=>openTask(b.dataset.id));
 }
-function openTask(id){
-  const t=tasks.find(x=>x.id===id);if(!t)return;
-  const last=(function(){try{return localStorage.getItem(LAST_KEY)||"";}catch(e){return"";}})();
-  const m=openModal('<h3>'+esc(t.title)+'</h3><p class="muted small" style="margin-bottom:14px">'+esc(t.description||"Paste the worker ID you were given.")+'</p><label class="field"><span>User ID</span><input id="mId" class="inp" autocomplete="off" spellcheck="false" value="'+esc(last)+'" placeholder="Paste ID here"></label><div id="mErr" class="err" role="alert"></div><div class="row" style="justify-content:flex-end"><button class="btn ghost sm" id="mX">Cancel</button><button class="btn sm" id="mGo">Go</button></div>');
-  $("#mX").onclick=closeModal;
-  const go=async()=>{
-    const mid=$("#mId").value.trim().toLowerCase();
-    if(!mid){$("#mErr").textContent="Paste a worker ID first.";return;}
-    // open the tab now so the browser does not block it after the request
-    const w=window.open("","_blank");
-    busy($("#mGo"),true);
-    try{
-      const r=await api("task-open",{body:{task_id:id,member_id:mid}});
-      try{localStorage.setItem(LAST_KEY,mid);}catch(e){}
-      closeModal();
-      if(w){w.location.href=r.url;try{w.opener=null;}catch(e){}}else window.location.href=r.url;
-    }catch(ex){
-      if(w)w.close();
-      if(!onAuthLost(ex)&&$("#mErr")){$("#mErr").textContent=ex.message;busy($("#mGo"),false);}
-    }
-  };
-  $("#mGo").onclick=go;$("#mId").addEventListener("keydown",e=>{if(e.key==="Enter")go();});
+let opening=false;
+async function openTask(id){
+  const t=tasks.find(x=>x.id===id);if(!t||opening)return;
+  opening=true;
+  // open the tab now so the browser does not block it after the request
+  const w=window.open("","_blank");
+  openModal('<h3>'+esc(t.title)+'</h3><div id="pBox" class="muted" style="padding:18px 0;text-align:center">Preparing your link…</div>');
+  try{
+    const r=await api("task-open",{body:{task_id:id}});
+    const box=$("#pBox");
+    if(box)box.innerHTML='<b style="color:var(--ok)">✓ User ID set</b><div class="idtxt" style="margin-top:8px">'+esc(r.userId||"")+'</div>';
+    await new Promise(res=>setTimeout(res,1000));
+    closeModal();
+    if(w){w.location.href=r.url;try{w.opener=null;}catch(e){}}else window.location.href=r.url;
+  }catch(ex){
+    if(w)w.close();
+    closeModal();
+    if(!onAuthLost(ex))toast(ex.message||"Could not open task");
+  }finally{opening=false;}
 }
 
 /* ---------- activity log ---------- */
@@ -365,27 +357,6 @@ async function loadActivity(){
   box.innerHTML=rows.length?rows.map(c=>{const cb=c.status==="reversed";return '<div class="item"><div class="grow"><b>'+(cb?"Chargeback":"Postback")+' · '+esc(c.provider)+'</b><div class="idtxt">'+esc(c.memberId||"")+'</div><div class="small muted">'+(c.memberLabel?esc(c.memberLabel)+' · ':'')+'offer '+esc(c.offerId)+' · '+esc(fmtD(c.createdAt))+'</div></div><div style="text-align:right"><div class="num" style="font-weight:800">'+(cb?"-":"+")+fmtN(Math.abs(c.coins))+'</div><span class="pill p-'+esc(c.status)+'">'+(cb?"chargeback":"postback")+'</span></div></div>';}).join(""):'<div class="empty"><b>No activity yet</b>Postbacks and chargebacks appear here.</div>';
 }
 $("#actR").onclick=()=>{loadActivity();};
-/* ---------- members ---------- */
-async function loadMembers(){
-  const box=$("#members");
-  try{const r=await api("members");members=r.members;}catch(ex){errBlock(box,ex,loadMembers);return;}
-  if(!members.length){box.innerHTML='<div class="empty"><b>No members yet</b>Tap Add member to create the first worker ID.</div>';return;}
-  box.innerHTML=members.map(m=>'<div class="item"><div class="grow"><b>'+esc(m.label||"Unnamed")+'</b><div class="idtxt">'+esc(m.id)+'</div><div class="small muted">'+fmtN(m.completions)+' completions · '+fmtN(m.coins)+' coins</div></div><button class="btn ghost sm" data-copy="'+esc(m.id)+'">Copy ID</button></div>').join("");
-  $$("#members [data-copy]").forEach(b=>b.onclick=()=>copy(b.dataset.copy,"ID copied"));
-}
-$("#addM").onclick=()=>{
-  openModal('<h3>Add member</h3><p class="muted small" style="margin-bottom:14px">Give the worker a name so you can recognise them. A permanent ID is created for them.</p><label class="field"><span>Name</span><input id="nmL" class="inp" maxlength="60" autocomplete="off"></label><div id="nmE" class="err" role="alert"></div><div class="row" style="justify-content:flex-end"><button class="btn ghost sm" id="nmX">Cancel</button><button class="btn sm" id="nmGo">Create ID</button></div>');
-  $("#nmX").onclick=closeModal;
-  const go=async()=>{
-    const label=$("#nmL").value.trim();
-    if(!label){$("#nmE").textContent="Enter a name.";return;}
-    busy($("#nmGo"),true);
-    try{const r=await api("members",{body:{label}});closeModal();toast("Member added");copy(r.member.id,"New ID copied");loadMembers();}
-    catch(ex){if(!onAuthLost(ex)&&$("#nmE")){$("#nmE").textContent=ex.message;busy($("#nmGo"),false);}}
-  };
-  $("#nmGo").onclick=go;$("#nmL").addEventListener("keydown",e=>{if(e.key==="Enter")go();});
-};
-
 /* ---------- profile ---------- */
 async function loadProfile(){
   const comps=$("#comps"),hist=$("#wHist");
