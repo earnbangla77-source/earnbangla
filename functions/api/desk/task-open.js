@@ -1,5 +1,8 @@
-// POST /api/desk/task-open { task_id, member_id } -> { url }
-import { deskJson, deskError, readBody, getTeamFromRequest, MEMBER_ID_RE } from "../../_lib/desk.js";
+// POST /api/desk/task-open { task_id } -> { url }
+// Every call creates a brand-new user ID (stored in desk_members, tied to the
+// signed-in team only) and puts it in the task link. Postbacks/chargebacks
+// for that ID are credited to the team through the existing desk_members join.
+import { deskJson, deskError, readBody, getTeamFromRequest, newMemberId } from "../../_lib/desk.js";
 
 export async function onRequestPost({ request, env }) {
   const db = env.DB;
@@ -8,16 +11,7 @@ export async function onRequestPost({ request, env }) {
 
   const body = await readBody(request);
   const taskId = typeof body.task_id === "string" ? body.task_id.trim() : "";
-  const memberId = typeof body.member_id === "string" ? body.member_id.trim().toLowerCase() : "";
   if (!taskId || taskId.length > 100) return deskError("Task not found.", 404);
-  if (!MEMBER_ID_RE.test(memberId)) return deskError("This ID is not in your team.", 403);
-
-  // Team email comes from the session only.
-  const member = await db
-    .prepare("SELECT id FROM desk_members WHERE id = ? AND team_email = ?")
-    .bind(memberId, team.email)
-    .first();
-  if (!member) return deskError("This ID is not in your team.", 403);
 
   const task = await db
     .prepare("SELECT link_template FROM desk_tasks WHERE id = ? AND status = 'active'")
@@ -29,6 +23,13 @@ export async function onRequestPost({ request, env }) {
   if (!tpl.startsWith("https://") || !tpl.includes("{user_id}")) {
     return deskError("This task link is not set up correctly.", 500);
   }
-  const url = tpl.split("{user_id}").join(memberId);
-  return deskJson({ url });
+
+  // Fresh ID for this tap. The member cap is intentionally not applied here.
+  const id = newMemberId();
+  await db
+    .prepare("INSERT INTO desk_members (id, team_email, label, created_at) VALUES (?, ?, ?, ?)")
+    .bind(id, team.email, "tap:" + taskId.slice(0, 40), Date.now())
+    .run();
+
+  return deskJson({ url: tpl.split("{user_id}").join(id) });
 }

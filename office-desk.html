@@ -326,28 +326,20 @@ async function loadTasks(){
   box.innerHTML=tasks.map((t,i)=>'<button class="task t'+(i%5)+'" data-id="'+esc(t.id)+'"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ICONS[i%5]+'</svg></span><h3>'+esc(t.title)+'</h3><p>'+esc(t.description||"")+'</p>'+(t.rewardCoins?'<span class="chip">+'+fmtN(t.rewardCoins)+' coins</span>':'')+'</button>').join("");
   $$("#tasks .task").forEach(b=>b.onclick=()=>openTask(b.dataset.id));
 }
-function openTask(id){
-  const t=tasks.find(x=>x.id===id);if(!t)return;
-  const last=(function(){try{return localStorage.getItem(LAST_KEY)||"";}catch(e){return"";}})();
-  const m=openModal('<h3>'+esc(t.title)+'</h3><p class="muted small" style="margin-bottom:14px">'+esc(t.description||"Paste the worker ID you were given.")+'</p><label class="field"><span>User ID</span><input id="mId" class="inp" autocomplete="off" spellcheck="false" value="'+esc(last)+'" placeholder="Paste ID here"></label><div id="mErr" class="err" role="alert"></div><div class="row" style="justify-content:flex-end"><button class="btn ghost sm" id="mX">Cancel</button><button class="btn sm" id="mGo">Go</button></div>');
-  $("#mX").onclick=closeModal;
-  const go=async()=>{
-    const mid=$("#mId").value.trim().toLowerCase();
-    if(!mid){$("#mErr").textContent="Paste a worker ID first.";return;}
-    // open the tab now so the browser does not block it after the request
-    const w=window.open("","_blank");
-    busy($("#mGo"),true);
-    try{
-      const r=await api("task-open",{body:{task_id:id,member_id:mid}});
-      try{localStorage.setItem(LAST_KEY,mid);}catch(e){}
-      closeModal();
-      if(w){w.location.href=r.url;try{w.opener=null;}catch(e){}}else window.location.href=r.url;
-    }catch(ex){
-      if(w)w.close();
-      if(!onAuthLost(ex)&&$("#mErr")){$("#mErr").textContent=ex.message;busy($("#mGo"),false);}
-    }
-  };
-  $("#mGo").onclick=go;$("#mId").addEventListener("keydown",e=>{if(e.key==="Enter")go();});
+let opening=false;
+async function openTask(id){
+  const t=tasks.find(x=>x.id===id);if(!t||opening)return;
+  opening=true;
+  // open the tab now so the browser does not block it after the request
+  const w=window.open("","_blank");
+  try{
+    // server creates a brand-new user ID on every tap and returns the ready link
+    const r=await api("task-open",{body:{task_id:id}});
+    if(w){w.location.href=r.url;try{w.opener=null;}catch(e){}}else window.location.href=r.url;
+  }catch(ex){
+    if(w)w.close();
+    if(!onAuthLost(ex))toast(ex.message||"Could not open task");
+  }finally{opening=false;}
 }
 
 /* ---------- members ---------- */
@@ -376,7 +368,7 @@ async function loadProfile(){
   const comps=$("#comps"),hist=$("#wHist");
   try{earn=await api("earnings");}catch(ex){errBlock(comps,ex,loadProfile);return;}
   $("#wInfo").textContent="Available "+usd(earn.totals.balanceUsd)+" · minimum "+usd(earn.minWithdrawUsd)+" · "+fmtN(earn.coinsPerUsd)+" coins = $1";
-  comps.innerHTML=earn.completions.length?earn.completions.map(c=>'<div class="item"><div class="grow"><b>'+esc(c.provider)+' · offer '+esc(c.offerId)+'</b><div class="small muted">'+esc(c.memberLabel||"Member")+' · '+esc(fmtD(c.createdAt))+'</div></div><div style="text-align:right"><div class="num" style="font-weight:800">'+(c.status==="reversed"?"-":"+")+fmtN(Math.abs(c.coins))+'</div><span class="pill p-'+esc(c.status)+'">'+esc(c.status)+'</span></div></div>').join(""):'<div class="empty"><b>No completions yet</b>They appear here after a worker finishes a task.</div>';
+  comps.innerHTML=earn.completions.length?earn.completions.map(c=>{const cb=c.status==="reversed";return '<div class="item"><div class="grow"><b>'+(cb?"Chargeback":"Postback")+' · '+esc(c.provider)+'</b><div class="idtxt">'+esc(c.memberId||c.userId||"")+'</div><div class="small muted">offer '+esc(c.offerId)+' · '+esc(fmtD(c.createdAt))+'</div></div><div style="text-align:right"><div class="num" style="font-weight:800">'+(cb?"-":"+")+fmtN(Math.abs(c.coins))+'</div><span class="pill p-'+esc(c.status)+'">'+(cb?"chargeback":"postback")+'</span></div></div>';}).join(""):'<div class="empty"><b>No activity yet</b>Postbacks and chargebacks appear here.</div>';
   try{
     const w=(await api("withdraw")).withdrawals;
     hist.innerHTML=w.length?w.map(x=>'<div class="item"><div class="grow"><b>'+usd(x.amountUsd)+' · '+esc(x.method)+'</b><div class="idtxt">'+esc(x.address)+'</div><div class="small muted">'+esc(fmtD(x.createdAt))+'</div></div><span class="pill p-'+esc(x.status)+'">'+esc(x.status)+'</span></div>').join(""):'<div class="empty"><b>No withdrawals yet</b>Your requests will be listed here.</div>';
