@@ -284,7 +284,11 @@ async function handlePostback(request, env) {
     return fail("Server not configured (missing ADSWEDMEDIA_SECRET_KEY).", 500);
   }
 
-  if (!subId || !transId || !Number.isFinite(reward) || !signature) {
+  // NOTE: subId is intentionally NOT required here. If AdswedMedia sends an
+  // empty/missing user id (e.g. the [USER_ID] placeholder wasn't filled), we
+  // still verify the signature and record the completion in
+  // offer_completions — same behavior as the Offery/PrimeWall postbacks.
+  if (!transId || !Number.isFinite(reward) || !signature) {
     return fail("Missing or invalid parameters.", 400);
   }
 
@@ -351,8 +355,14 @@ async function handlePostback(request, env) {
      WHERE id = ?`
   ).bind(coins, coins, subId).run();
 
-  if (!update.success || update.meta.changes === 0) {
-    return fail("User not found.", 404);
+  // Same behavior as Offery/PrimeWall: the completion is ALWAYS saved to
+  // offer_completions under whatever subId AdswedMedia sent, as 'credited',
+  // even if no matching user exists (then no user's coins change, but the
+  // row is still recorded). Always answers "OK" so AdswedMedia marks the
+  // postback as successful instead of retrying / flagging it as failed.
+  const matched = update.success && update.meta.changes > 0;
+  if (!matched) {
+    console.log("adswedmedia-postback: no matching user, recorded anyway", { subId, transId });
   }
 
   await env.DB.prepare(
