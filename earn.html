@@ -1440,6 +1440,7 @@ const FEATURED_OFFERWALLS = [
   { name: 'AdswedMedia', slug: 'adswedmedia', wordmark: 'ADSWEDMEDIA', bg: 'linear-gradient(160deg,#1a2a3a,#0a1420)' },
   { name: 'AdBreak Media', slug: 'adbreakmedia', wordmark: 'ADBREAK', bg: 'linear-gradient(160deg,#10284a,#0a1428)' },
   { name: 'AdLoot',     slug: 'adloot',     wordmark: 'ADLOOT',     bg: 'linear-gradient(160deg,#2a1a4a,#150d28)' },
+  { name: 'PikoWall',   slug: 'pikowall',   wordmark: 'PIKOWALL',   bg: 'linear-gradient(160deg,#0f2f3a,#081a20)' },
 ];
 
 function partnerCardHTML(p){
@@ -1540,6 +1541,10 @@ function openOfferwall(partner){
   }
   if(partner === 'AdswedMedia'){
     openAdswedmediaOfferwall();
+    return;
+  }
+  if(partner === 'PikoWall'){
+    openPikowallOfferwall();
     return;
   }
   if(partner === 'AdBreak Media'){
@@ -1937,6 +1942,8 @@ function openPaidBucksyOfferwall(){
 // RadiantWall dashboard (Sites page).
 const RADIANTWALL_PUBLIC_KEY = 'Sn2Ld6';
 const ADSWEDMEDIA_PUBLIC_KEY = 'Kb0Vm9';
+// PikoWall placement ID (public — it's visible in the iframe URL, NOT a secret).
+const PIKOWALL_PLACEMENT_ID = 'JPD8PWQCZ9SY8EFFSGCL';
 
 function openRadiantWallOfferwall(){
   owBrandName.textContent = 'RadiantWall';
@@ -1968,6 +1975,23 @@ function openAdswedmediaOfferwall(){
 
   setOfferwallMode('iframe');
   owIframe.src = `https://adswedmedia.com/offer/${ADSWEDMEDIA_PUBLIC_KEY}/${encodeURIComponent(currentUserId)}`;
+}
+
+// ---------- PikoWall — embedded via their offerwall iframe (Type B, no JSON feed API) ----------
+// Same pattern as AdswedMedia/Prime Wall: https://www.pikowall.com/offer/PLACEMENT_ID/USER_ID
+function openPikowallOfferwall(){
+  owBrandName.textContent = 'PikoWall';
+  owOverlay.classList.add('show');
+  document.body.style.overflow = 'hidden';
+
+  if(!currentUserId){
+    setOfferwallMode('grid');
+    owGrid.innerHTML = '<div class="ow-empty">অফার দেখতে আগে সাইন ইন করুন।</div>';
+    return;
+  }
+
+  setOfferwallMode('iframe');
+  owIframe.src = `https://www.pikowall.com/offer/${PIKOWALL_PLACEMENT_ID}/${encodeURIComponent(currentUserId)}`;
 }
 
 // ---------- Nexowall — embedded via their offerwall iframe (Type B, no JSON feed API) ----------
@@ -2162,7 +2186,7 @@ function closeOfferwall(){
   owOverlay.classList.remove('show');
   document.body.style.overflow = '';
   closeOfferDetail();
-  owIframe.src = 'about:blank'; // stop the Prime Wall / RadiantWall / PaidBucksy / GemiAd / Nexowall / VortexWall / CPAlead / Gamwall / BuckWall / AdBreak Media / AdLoot iframe running in the background
+  owIframe.src = 'about:blank'; // stop the PikoWall / Prime Wall / RadiantWall / PaidBucksy / GemiAd / Nexowall / VortexWall / CPAlead / Gamwall / BuckWall / AdBreak Media / AdLoot iframe running in the background
 }
 
 owClose.addEventListener('click', closeOfferwall);
