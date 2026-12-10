@@ -1434,9 +1434,7 @@ const OFFERWALL_PARTNERS = [
 
 const FEATURED_OFFERWALLS = [
   { name: 'VortexWall', slug: 'vortexwall', wordmark: 'VORTEXWALL', bg: 'linear-gradient(160deg,#4a3268,#2e2148)' },
-  { name: 'CPAlead',    slug: 'cpalead',    wordmark: 'CPALEAD',    bg: 'linear-gradient(160deg,#0f2438,#0a1620)' },
   { name: 'Gamwall',    slug: 'gamwall',    wordmark: 'GAMWALL',    bg: 'linear-gradient(160deg,#2a1a3a,#170d22)' },
-  { name: 'BuckWall',   slug: 'buckswall',  wordmark: 'BUCKWALL',   bg: 'linear-gradient(160deg,#1a3a2e,#0d1f18)' },
   { name: 'AdswedMedia', slug: 'adswedmedia', wordmark: 'ADSWEDMEDIA', bg: 'linear-gradient(160deg,#1a2a3a,#0a1420)' },
   { name: 'AdBreak Media', slug: 'adbreakmedia', wordmark: 'ADBREAK', bg: 'linear-gradient(160deg,#10284a,#0a1428)' },
   { name: 'AdLoot',     slug: 'adloot',     wordmark: 'ADLOOT',     bg: 'linear-gradient(160deg,#2a1a4a,#150d28)' },
@@ -1528,16 +1526,8 @@ function openOfferwall(partner){
     openNexowallOfferwall();
     return;
   }
-  if(partner === 'CPAlead'){
-    openCpaleadOfferwall();
-    return;
-  }
   if(partner === 'Gamwall'){
     openGamwallOfferwall();
-    return;
-  }
-  if(partner === 'BuckWall'){
-    openBuckswallOfferwall();
     return;
   }
   if(partner === 'AdswedMedia'){
@@ -2072,40 +2062,6 @@ function openVortexwallOfferwall(){
   owIframe.src = `https://vortexwall.com/ow/${VORTEXWALL_PLACEMENT_ID}/${encodeURIComponent(currentUserId)}`;
 }
 
-// ---------- CPAlead — embedded via their offerwall iframe (no JSON feed API uploaded) ----------
-// Real "Get Code" snippet from your own CPAlead offerwall (Reward Tools →
-// Offerwall → Create Offerwall → Get Code):
-//   <iframe sandbox='allow-popups allow-same-origin allow-scripts allow-forms
-//     allow-top-navigation-by-user-activation allow-popups-to-escape-sandbox'
-//     referrerpolicy='no-referrer' src='https://www.qckclk.com/wall/jYZJ' ...>
-// CPAlead actually serves this wall off their qckclk.com short-link/tracking
-// domain, not cpalead.com or cdnflair.com. CPALEAD_WALL_ID is your fixed
-// wall id; since "Ask visitors for a username" was left UNCHECKED when this
-// wall was created, we append ?subid=USER_ID ourselves (per CPAlead's own
-// note on that setting) so conversions match back to the right user via
-// {subid} in cpalead-postback.js.
-const CPALEAD_WALL_ID = 'jYZJ';
-
-function openCpaleadOfferwall(){
-  owBrandName.textContent = 'CPAlead';
-  owOverlay.classList.add('show');
-  document.body.style.overflow = 'hidden';
-
-  if(!currentUserId){
-    // Not signed in — reuse the grid area just to show the same message the other providers use
-    setOfferwallMode('grid');
-    owGrid.innerHTML = '<div class="ow-empty">অফার দেখতে আগে সাইন ইন করুন।</div>';
-    return;
-  }
-
-  setOfferwallMode('iframe');
-  // CPAlead's own Get Code snippet asks for this specific sandbox +
-  // referrerpolicy combination — keep them in sync with the dashboard.
-  owIframe.setAttribute('sandbox', 'allow-popups allow-same-origin allow-scripts allow-forms allow-top-navigation-by-user-activation allow-popups-to-escape-sandbox');
-  owIframe.setAttribute('referrerpolicy', 'no-referrer');
-  owIframe.src = `https://www.qckclk.com/wall/${CPALEAD_WALL_ID}?subid=${encodeURIComponent(currentUserId)}`;
-}
-
 // ---------- Gamwall — embedded via their offerwall iframe (no JSON feed API) ----------
 // Same pattern as RadiantWall/Nexowall: Gamwall's publisher panel doesn't
 // expose a JSON offer feed either — it only gives a ready-made offerwall
@@ -2128,35 +2084,6 @@ function openGamwallOfferwall(){
 
   setOfferwallMode('iframe');
   owIframe.src = `https://wall.gamwall.com/wall/${GAMWALL_PLACEMENT_ID}?user_id=${encodeURIComponent(currentUserId)}`;
-}
-
-// ---------- BuckWall — embedded via their offerwall iframe (no JSON feed API) ----------
-// Same pattern as Gamwall — BuckWall's dashboard doesn't expose a JSON
-// offer feed either — it only gives a ready-made offerwall URL:
-// https://buckswall.com/offerwall.php?placement_id=81&user_id={user_id}
-// Keep BUCKSWALL_PLACEMENT_ID in sync with the placement id shown on the
-// BuckWall Publisher Panel (placement id 81, "Earn Bangla").
-// Coins are credited server-side by functions/api/offers/buckswall-postback.js
-// once BuckWall calls the Postback URL — that file also needs a manually
-// embedded secret= param in the Postback URL and the matching
-// BUCKSWALL_POSTBACK_SECRET wrangler secret, since BuckWall's postback
-// macros carry no signature/password of their own.
-const BUCKSWALL_PLACEMENT_ID = '81';
-
-function openBuckswallOfferwall(){
-  owBrandName.textContent = 'BuckWall';
-  owOverlay.classList.add('show');
-  document.body.style.overflow = 'hidden';
-
-  if(!currentUserId){
-    // Not signed in — reuse the grid area just to show the same message the other providers use
-    setOfferwallMode('grid');
-    owGrid.innerHTML = '<div class="ow-empty">অফার দেখতে আগে সাইন ইন করুন।</div>';
-    return;
-  }
-
-  setOfferwallMode('iframe');
-  owIframe.src = `https://buckswall.com/offerwall.php?placement_id=${BUCKSWALL_PLACEMENT_ID}&user_id=${encodeURIComponent(currentUserId)}`;
 }
 
 // ---------- AdBreak Media — embedded via their Web Offerwall iframe (Type B, no JSON feed) ----------
@@ -2213,7 +2140,7 @@ function closeOfferwall(){
   owOverlay.classList.remove('show');
   document.body.style.overflow = '';
   closeOfferDetail();
-  owIframe.src = 'about:blank'; // stop the LeadXWall / PikoWall / Prime Wall / RadiantWall / PaidBucksy / GemiAd / Nexowall / VortexWall / CPAlead / Gamwall / BuckWall / AdBreak Media / AdLoot iframe running in the background
+  owIframe.src = 'about:blank'; // stop the LeadXWall / PikoWall / Prime Wall / RadiantWall / PaidBucksy / GemiAd / Nexowall / VortexWall / Gamwall / AdBreak Media / AdLoot iframe running in the background
 }
 
 owClose.addEventListener('click', closeOfferwall);
