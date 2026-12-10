@@ -1441,6 +1441,7 @@ const FEATURED_OFFERWALLS = [
   { name: 'AdBreak Media', slug: 'adbreakmedia', wordmark: 'ADBREAK', bg: 'linear-gradient(160deg,#10284a,#0a1428)' },
   { name: 'AdLoot',     slug: 'adloot',     wordmark: 'ADLOOT',     bg: 'linear-gradient(160deg,#2a1a4a,#150d28)' },
   { name: 'PikoWall',   slug: 'pikowall',   wordmark: 'PIKOWALL',   bg: 'linear-gradient(160deg,#0f2f3a,#081a20)' },
+  { name: 'LeadXWall',  slug: 'leadxwall',  wordmark: 'LEADXWALL',  bg: 'linear-gradient(160deg,#2a1a4a,#120a24)' },
 ];
 
 function partnerCardHTML(p){
@@ -1545,6 +1546,10 @@ function openOfferwall(partner){
   }
   if(partner === 'PikoWall'){
     openPikowallOfferwall();
+    return;
+  }
+  if(partner === 'LeadXWall'){
+    openLeadxwallOfferwall();
     return;
   }
   if(partner === 'AdBreak Media'){
@@ -1994,6 +1999,28 @@ function openPikowallOfferwall(){
   owIframe.src = `https://www.pikowall.com/offer/${PIKOWALL_PLACEMENT_ID}/${encodeURIComponent(currentUserId)}`;
 }
 
+// ---------- LeadXWall — embedded via their offerwall iframe (Type B, no JSON feed) ----------
+// Offerwall URL (LeadXWall dashboard > Placements > Integration):
+//   https://leadxwall.com/public/iframe.php?placement=PLACEMENT_KEY&user_id={USER_ID}
+// LEADXWALL_PLACEMENT_KEY is public (visible in the iframe URL) — NOT a secret.
+// Coins are credited server-side by functions/api/offers/leadxwall-postback.js
+const LEADXWALL_PLACEMENT_KEY = 'lxw_40128f0af2c8c87d';
+
+function openLeadxwallOfferwall(){
+  owBrandName.textContent = 'LeadXWall';
+  owOverlay.classList.add('show');
+  document.body.style.overflow = 'hidden';
+
+  if(!currentUserId){
+    setOfferwallMode('grid');
+    owGrid.innerHTML = '<div class="ow-empty">অফার দেখতে আগে সাইন ইন করুন।</div>';
+    return;
+  }
+
+  setOfferwallMode('iframe');
+  owIframe.src = `https://leadxwall.com/public/iframe.php?placement=${LEADXWALL_PLACEMENT_KEY}&user_id=${encodeURIComponent(currentUserId)}`;
+}
+
 // ---------- Nexowall — embedded via their offerwall iframe (Type B, no JSON feed API) ----------
 // Same pattern as RadiantWall/PaidBucksy: Nexowall's dashboard doesn't
 // expose a JSON offer feed either — it only gives a ready-made iframe
@@ -2186,7 +2213,7 @@ function closeOfferwall(){
   owOverlay.classList.remove('show');
   document.body.style.overflow = '';
   closeOfferDetail();
-  owIframe.src = 'about:blank'; // stop the PikoWall / Prime Wall / RadiantWall / PaidBucksy / GemiAd / Nexowall / VortexWall / CPAlead / Gamwall / BuckWall / AdBreak Media / AdLoot iframe running in the background
+  owIframe.src = 'about:blank'; // stop the LeadXWall / PikoWall / Prime Wall / RadiantWall / PaidBucksy / GemiAd / Nexowall / VortexWall / CPAlead / Gamwall / BuckWall / AdBreak Media / AdLoot iframe running in the background
 }
 
 owClose.addEventListener('click', closeOfferwall);
