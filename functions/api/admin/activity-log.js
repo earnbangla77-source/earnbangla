@@ -62,7 +62,7 @@ export async function onRequestGet({ request, env }) {
         binds.push(like, like, like);
       }
 
-      const [h24, today, yesterday, month, hourly, provs, tot, list, lastAny] = await env.DB.batch([
+      const [h24, today, yesterday, month, hourly, provs, tot, list, lastAny, daily] = await env.DB.batch([
         stat(RANGES["24h"]),
         stat(RANGES["today"]),
         stat(RANGES["yesterday"]),
@@ -94,7 +94,23 @@ export async function onRequestGet({ request, env }) {
           `SELECT MAX(CAST(strftime('%s',oc.created_at) AS INTEGER)) AS last_ts
              FROM offer_completions oc WHERE ${base}`
         ),
+        // শেষ ৭ দিনের (বাংলাদেশ সময়) দিনভিত্তিক ইনকাম — ড্যাশবোর্ড গ্রাফের জন্য
+        env.DB.prepare(
+          `SELECT date(oc.created_at,'${TZ}') AS d, SUM(oc.coins_earned) AS coins, COUNT(*) AS cnt
+             FROM offer_completions oc
+            WHERE ${base} AND date(oc.created_at,'${TZ}') >= date('now','${TZ}','-6 days')
+            GROUP BY d`
+        ),
       ]);
+
+      const dmap = {};
+      (daily.results || []).forEach((r) => (dmap[r.d] = r));
+      const daily7 = [];
+      for (let i = 6; i >= 0; i--) {
+        const key = new Date(Date.now() + 6 * 3600 * 1000 - i * 86400000).toISOString().slice(0, 10);
+        const r = dmap[key];
+        daily7.push({ date: key, coins: r ? Math.round(r.coins) : 0, count: r ? r.cnt : 0 });
+      }
 
       // আজকের ঘণ্টার বাকেট (বাংলাদেশ সময়, রাত ১২টা থেকে এখন পর্যন্ত), খালি ঘণ্টায় ০
       const map = {};
@@ -122,6 +138,7 @@ export async function onRequestGet({ request, env }) {
           lastTs: (lastAny.results[0] && lastAny.results[0].last_ts) || null,
         },
         hourlyToday: buckets,
+        daily7,
         providers: (provs.results || []).map((r) => r.provider),
         range: { coins: Math.round(tot.results[0].coins), count: tot.results[0].cnt },
         hasMore: rows.length > PAGE,

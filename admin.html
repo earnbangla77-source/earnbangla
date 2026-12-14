@@ -405,6 +405,78 @@
     #viewActivity .act-big{font-size:36px;}
     #viewActivity .act-stats{grid-template-columns:1fr;}
   }
+
+  /* ===== Compact professional theme (overrides) ===== */
+  :root{--radius:11px;}
+  .page{padding:18px 18px 56px;}
+  .page-inner{gap:14px;}
+  .panel{padding:16px 18px;box-shadow:none;}
+  .panel-head{margin-bottom:14px;}
+  .panel-title{font-size:14.5px;}
+  .panel-title .icon{width:16px;height:16px;}
+  .btn-sm{padding:7px 13px;font-size:12.5px;}
+  .btn-xs{padding:5px 10px;font-size:11.5px;}
+  .tab-row{padding:14px;gap:8px;}
+  .tab-btn{padding:8px 14px;font-size:13px;}
+  .table-wrap{padding:0 14px 14px;}
+  thead th{font-size:11px;padding:9px 10px;}
+  tbody tr.data-row td{padding:10px;font-size:13px;}
+  .cell-primary{font-size:13px;}
+  .cell-secondary{font-size:11.5px;}
+  .cell-avatar{width:30px;height:30px;}
+  .status-pill{padding:2px 9px;font-size:10.5px;}
+  .side-link{padding:10px 12px;font-size:13.5px;}
+
+  /* Dashboard */
+  .dsh-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .dsh-upd{font-size:11.5px;color:var(--text-faint);font-weight:600;}
+  .dsh-status{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:100px;font-size:12px;font-weight:700;}
+  .dsh-status i{width:7px;height:7px;border-radius:50%;background:currentColor;}
+  .dsh-status.ok{background:rgba(58,208,122,.13);color:var(--green);}
+  .dsh-status.ok i{animation:actPulse 1.6s infinite;}
+  .dsh-status.slow{background:rgba(255,122,26,.13);color:var(--orange);}
+  .dsh-status.dead{background:rgba(255,61,30,.13);color:var(--red);}
+  .dsh-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+  .dsh-kpi{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:13px 15px;min-width:0;}
+  .dsh-kl{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;color:var(--text-faint);}
+  .dsh-kl .icon{width:14px;height:14px;color:var(--orange);}
+  .dsh-kv{font-family:'Sora',sans-serif;font-size:20px;font-weight:800;line-height:1.2;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .dsh-ks{font-size:11.5px;color:var(--text-dim);font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .dsh-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;}
+  .dsh-grid-b{grid-template-columns:1fr 1fr;}
+  .dsh-panel{padding:14px 16px;min-width:0;}
+  .dsh-ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px;}
+  .dsh-pt{font-family:'Sora',sans-serif;font-weight:700;font-size:13.5px;}
+  .dsh-link{font-size:12px;font-weight:700;color:var(--orange);cursor:pointer;}
+  .dsh-link:hover{text-decoration:underline;}
+  .dsh-bars{display:flex;align-items:flex-end;gap:3px;height:130px;}
+  .dsh-b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative;}
+  .dsh-b div{width:100%;border-radius:3px 3px 0 0;background:var(--grad-orange);min-height:3px;}
+  .dsh-b.zero div{background:#2a2a3d;}
+  .dsh-b:hover::after{content:attr(data-tip);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#000;border:1px solid var(--border);padding:3px 8px;border-radius:6px;font-size:11px;white-space:nowrap;z-index:5;}
+  .dsh-axis{display:flex;gap:3px;margin-top:5px;}
+  .dsh-axis span{flex:1;text-align:center;font-size:10px;color:var(--text-faint);}
+  .dsh-hrow{display:grid;grid-template-columns:70px 1fr auto;align-items:center;gap:10px;font-size:12.5px;color:var(--text-dim);font-weight:600;margin-bottom:12px;}
+  .dsh-hrow b{color:var(--text);font-family:'Sora',sans-serif;font-size:13px;}
+  .dsh-track{height:9px;background:var(--bg);border-radius:100px;overflow:hidden;}
+  .dsh-track i{display:block;height:100%;background:var(--grad-orange);border-radius:100px;}
+  .dsh-note{font-size:12px;color:var(--text-faint);font-weight:600;margin-top:4px;}
+  .dsh-tbl{padding:0;}
+  .dsh-tbl table{min-width:0;}
+  .dsh-tbl thead th{font-size:10.5px;padding:7px 8px;}
+  .dsh-tbl tbody tr td{padding:8px;text-align:left;font-size:12.5px;color:var(--text-dim);border-bottom:1px solid rgba(35,35,51,.7);vertical-align:middle;}
+  .dsh-tbl tbody tr:last-child td{border-bottom:none;}
+  .dsh-tbl tbody tr td.dsh-empty{text-align:center;color:var(--text-faint);padding:24px 8px;}
+  .dsh-offer{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  @media(max-width:1000px){.dsh-kpis{grid-template-columns:repeat(2,1fr);}.dsh-grid,.dsh-grid-b{grid-template-columns:1fr;}}
+
+  /* Activity Log tweaks */
+  #viewActivity .act-panel{padding:14px 16px;box-shadow:none;}
+  #viewActivity .act-big{font-size:32px;}
+  #viewActivity .act-sub-line{font-size:13px;color:var(--text-dim);font-weight:700;}
+  #viewActivity .act-stat .act-num{font-size:19px;}
+  #viewActivity .act-tbl td{padding:9px 10px;font-size:13px;}
+  #viewActivity .act-tbl th{font-size:10.5px;padding:8px 10px;}
 </style>
 </head>
 <body>
@@ -497,46 +569,53 @@
 
       <!-- ===== DASHBOARD ===== -->
       <div class="page-inner" id="viewDashboard">
-        <div class="stats-row">
-          <div class="stat-card reveal">
-            <div class="stat-ic"><svg class="icon"><use href="#i-coin"></use></svg></div>
-            <div class="stat-num" id="statPendingPayout">$0.00</div>
-            <div class="stat-label">Total Pending Payout</div>
-          </div>
-          <div class="stat-card reveal">
-            <div class="stat-ic"><svg class="icon"><use href="#i-clock"></use></svg></div>
-            <div class="stat-num" id="statPendingCount">0</div>
-            <div class="stat-label">Pending Requests</div>
-          </div>
-          <div class="stat-card reveal">
-            <div class="stat-ic"><svg class="icon"><use href="#i-users"></use></svg></div>
-            <div class="stat-num" id="statTotalUsers">0</div>
-            <div class="stat-label">Total Users</div>
-          </div>
-          <div class="stat-card reveal">
-            <div class="stat-ic"><svg class="icon"><use href="#i-check"></use></svg></div>
-            <div class="stat-num" id="statTotalPaid">$0.00</div>
-            <div class="stat-label">Total Paid Out</div>
-          </div>
-          <div class="stat-card reveal">
-            <div class="stat-ic"><svg class="icon"><use href="#i-sparkles"></use></svg></div>
-            <div class="stat-num small" id="statTopEarner">—</div>
-            <div class="stat-label">Top Earner (All-time)</div>
-          </div>
+        <div class="dsh-bar">
+          <div class="dsh-status slow" id="dshStatus"><i></i><span id="dshStatusTxt">Loading…</span></div>
+          <span class="dsh-upd" id="dshUpdated"></span>
+        </div>
+        <div class="dsh-kpis">
+          <div class="dsh-kpi reveal"><div class="dsh-kl"><svg class="icon"><use href="#i-coin"></use></svg>Today’s Earnings</div><div class="dsh-kv" id="dkToday">—</div><div class="dsh-ks" id="dkTodaySub"></div></div>
+          <div class="dsh-kpi reveal"><div class="dsh-kl"><svg class="icon"><use href="#i-clock"></use></svg>Yesterday</div><div class="dsh-kv" id="dkYest">—</div><div class="dsh-ks" id="dkYestSub"></div></div>
+          <div class="dsh-kpi reveal"><div class="dsh-kl"><svg class="icon"><use href="#i-bars"></use></svg>This Month</div><div class="dsh-kv" id="dkMonth">—</div><div class="dsh-ks" id="dkMonthSub"></div></div>
+          <div class="dsh-kpi reveal"><div class="dsh-kl"><svg class="icon"><use href="#i-sparkles"></use></svg>Offers Today</div><div class="dsh-kv" id="dkOffers">—</div><div class="dsh-ks" id="dkOffersSub"></div></div>
+          <div class="dsh-kpi reveal"><div class="dsh-kl"><svg class="icon"><use href="#i-users"></use></svg>Active Users Today</div><div class="dsh-kv" id="dkActive">—</div><div class="dsh-ks" id="dkActiveSub"></div></div>
+          <div class="dsh-kpi reveal"><div class="dsh-kl"><svg class="icon"><use href="#i-swap"></use></svg>Pending Payouts</div><div class="dsh-kv" id="dkPending">—</div><div class="dsh-ks" id="dkPendingSub"></div></div>
+          <div class="dsh-kpi reveal"><div class="dsh-kl"><svg class="icon"><use href="#i-check"></use></svg>Total Paid Out</div><div class="dsh-kv" id="dkPaid">—</div><div class="dsh-ks" id="dkPaidSub"></div></div>
+          <div class="dsh-kpi reveal"><div class="dsh-kl"><svg class="icon"><use href="#i-users"></use></svg>Total Users</div><div class="dsh-kv" id="dkUsers">—</div><div class="dsh-ks" id="dkUsersSub"></div></div>
         </div>
 
-        <section class="panel reveal">
-          <div class="panel-head">
-            <div class="panel-title"><svg class="icon"><use href="#i-bars"></use></svg> Recent Activity</div>
-            <button class="btn btn-outline btn-sm" data-goto="payments">View all Payments</button>
-          </div>
-          <div class="table-wrap" style="padding:0;">
-            <table>
-              <thead><tr><th>User</th><th>Method</th><th>Amount</th><th>Status</th><th>Requested</th><th style="text-align:right;">Action</th></tr></thead>
-              <tbody id="recentActivityBody"><tr><td colspan="6">Loading…</td></tr></tbody>
-            </table>
-          </div>
-        </section>
+        <div class="dsh-grid">
+          <section class="panel dsh-panel reveal">
+            <div class="dsh-ph"><div class="dsh-pt">Hourly Earnings · Today</div><a class="dsh-link" data-goto="activity">Activity Log →</a></div>
+            <div class="dsh-bars" id="dshBars"></div>
+            <div class="dsh-axis" id="dshAxis"></div>
+          </section>
+          <section class="panel dsh-panel reveal">
+            <div class="dsh-ph"><div class="dsh-pt" id="dshCmpTitle">Today vs Yesterday</div></div>
+            <div id="dshCmp"></div>
+          </section>
+        </div>
+
+        <div class="dsh-grid dsh-grid-b">
+          <section class="panel dsh-panel reveal">
+            <div class="dsh-ph"><div class="dsh-pt">Recent Earnings</div><a class="dsh-link" data-goto="activity">View all →</a></div>
+            <div class="table-wrap dsh-tbl">
+              <table>
+                <thead><tr><th>Offer</th><th>User</th><th style="text-align:right;">Coins</th><th>Time</th></tr></thead>
+                <tbody id="dshRecentOffers"><tr><td colspan="4" class="dsh-empty">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="panel dsh-panel reveal">
+            <div class="dsh-ph"><div class="dsh-pt">Recent Withdrawals</div><a class="dsh-link" data-goto="payments">View all →</a></div>
+            <div class="table-wrap dsh-tbl">
+              <table>
+                <thead><tr><th>User</th><th>Amount</th><th>Status</th><th style="text-align:right;">Action</th></tr></thead>
+                <tbody id="recentActivityBody"><tr><td colspan="4" class="dsh-empty">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
       </div>
 
       <!-- ===== PAYMENTS ===== -->
@@ -607,20 +686,20 @@
 
         <!-- hero -->
         <div class="act-panel act-hero">
-          <div class="act-status slow" id="actStatus"><i></i><span id="actStatusTxt">লোড হচ্ছে…</span></div>
+          <div class="act-status slow" id="actStatus"><i></i><span id="actStatusTxt">Loading…</span></div>
           <div class="act-hero-grid">
             <div>
-              <div class="act-lbl">আজকের ইনকাম · <span id="actTodayDate"></span></div>
-              <div class="act-big"><span id="actH24Coins">—</span> <small>coins</small></div>
-              <div class="act-usd" id="actH24Usd"></div>
+              <div class="act-lbl">Today’s earnings · <span id="actTodayDate"></span></div>
+              <div class="act-big" id="actH24Usd">—</div>
+              <div class="act-sub-line"><span id="actH24Coins">—</span> coins</div>
               <div class="act-mini">
-                <div><b id="actH24Cnt">—</b><span class="act-lbl">অফার কমপ্লিট</span></div>
-                <div><b id="actH24Users">—</b><span class="act-lbl">ইউনিক ইউজার</span></div>
-                <div><b id="actH24Last">—</b><span class="act-lbl">শেষ ইনকাম</span></div>
+                <div><b id="actH24Cnt">—</b><span class="act-lbl">Offers completed</span></div>
+                <div><b id="actH24Users">—</b><span class="act-lbl">Unique users</span></div>
+                <div><b id="actH24Last">—</b><span class="act-lbl">Last earning</span></div>
               </div>
             </div>
             <div>
-              <div class="act-chart-t">ঘণ্টাভিত্তিক কয়েন (বাংলাদেশ সময়, আজ)</div>
+              <div class="act-chart-t">Hourly earnings (Bangladesh time, today)</div>
               <div class="act-bars" id="actBars"></div>
               <div class="act-axis" id="actAxis"></div>
             </div>
@@ -629,28 +708,28 @@
 
         <!-- yesterday / month / average -->
         <div class="act-stats">
-          <div class="act-panel act-stat"><div class="act-lbl">গতকালের ইনকাম · <span id="actYDate"></span></div><div class="act-num" id="actTCoins">—</div><div class="act-sub" id="actTSub"></div></div>
-          <div class="act-panel act-stat"><div class="act-lbl">এই মাসের ইনকাম</div><div class="act-num" id="actMCoins">—</div><div class="act-sub" id="actMSub"></div></div>
-          <div class="act-panel act-stat"><div class="act-lbl">এই মাসে গড় / অফার</div><div class="act-num" id="actAvg">—</div><div class="act-sub">coins per offer</div></div>
+          <div class="act-panel act-stat"><div class="act-lbl">Yesterday’s earnings · <span id="actYDate"></span></div><div class="act-num" id="actTCoins">—</div><div class="act-sub" id="actTSub"></div></div>
+          <div class="act-panel act-stat"><div class="act-lbl">This month’s earnings</div><div class="act-num" id="actMCoins">—</div><div class="act-sub" id="actMSub"></div></div>
+          <div class="act-panel act-stat"><div class="act-lbl">Average per offer (this month)</div><div class="act-num" id="actAvg">—</div><div class="act-sub" id="actAvgSub"></div></div>
         </div>
 
         <!-- filters + list -->
         <div class="act-listwrap">
           <div class="act-filters">
-            <button class="act-tab active" data-r="today" type="button">আজ</button>
-            <button class="act-tab" data-r="yesterday" type="button">গতকাল</button>
-            <button class="act-tab" data-r="7d" type="button">৭ দিন</button>
-            <button class="act-tab" data-r="month" type="button">এই মাস</button>
-            <select class="act-sel" id="actProv"><option value="">সব প্রোভাইডার</option></select>
-            <input class="act-in" type="text" id="actQ" placeholder="ইউজার / অফার সার্চ…">
+            <button class="act-tab active" data-r="today" type="button">Today</button>
+            <button class="act-tab" data-r="yesterday" type="button">Yesterday</button>
+            <button class="act-tab" data-r="7d" type="button">7 Days</button>
+            <button class="act-tab" data-r="month" type="button">This Month</button>
+            <select class="act-sel" id="actProv"><option value="">All providers</option></select>
+            <input class="act-in" type="text" id="actQ" placeholder="Search user / offer…">
           </div>
           <div class="act-rsum" id="actRsum"></div>
           <div class="act-panel act-tbl">
             <table>
-              <thead><tr><th>অফার</th><th>ইউজার</th><th>কয়েন</th><th>তারিখ</th><th>সময়</th></tr></thead>
-              <tbody id="actRows"><tr><td colspan="5" class="act-empty">লোড হচ্ছে…</td></tr></tbody>
+              <thead><tr><th>Offer</th><th>User</th><th>Coins</th><th>Date</th><th>Time</th></tr></thead>
+              <tbody id="actRows"><tr><td colspan="5" class="act-empty">Loading…</td></tr></tbody>
             </table>
-            <button class="act-btn act-more" id="actMoreBtn" type="button" style="display:none;">আরও দেখাও</button>
+            <button class="act-btn act-more" id="actMoreBtn" type="button" style="display:none;">Load more</button>
           </div>
         </div>
       </div>
@@ -728,7 +807,7 @@
                 <input type="text" id="dkTeamSearch" placeholder="Search by team email…">
               </div>
             </div>
-            <div class="dk-note" style="padding:0 22px 12px;margin-top:0;">নতুন টিম OTP দিয়ে সাইন-আপ করলে <b>Pending</b> থাকে — আপনি Approve না করা পর্যন্ত Office Desk-এ ঢুকতে পারে না। Approved টিমকে যেকোনো সময় Pause করা যায়।</div>
+            <div class="dk-note" style="padding:0 22px 12px;margin-top:0;">New teams that sign up with an OTP stay <b>Pending</b> and cannot enter the Office Desk until you approve them. Approved teams can be paused at any time.</div>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>Team</th><th>Members</th><th>Net earned</th><th>Withdrawn</th><th>Balance</th><th>Joined</th><th>Status</th><th style="text-align:right;">Action</th></tr></thead>
@@ -744,7 +823,7 @@
               <input class="login-input" id="dkCoinsPerUsd" type="number" min="1" step="1">
               <label class="login-label" for="dkMinWithdraw">Minimum withdraw ($)</label>
               <input class="login-input" id="dkMinWithdraw" type="number" min="0.01" step="0.01">
-              <div class="dk-note">⚠ Rate বদলালে সব টিমের আগের balance-এর ডলার মূল্যও বদলে যাবে।</div>
+              <div class="dk-note">⚠ Changing the rate also changes the dollar value of every team’s existing balance.</div>
               <div class="login-err" id="dkSettingsErr"></div>
               <button class="btn btn-primary login-btn" id="dkSaveSettingsBtn" type="button" style="max-width:200px;">Save</button>
             </div>
@@ -783,11 +862,11 @@
     <input class="login-input" id="dkTTitle" maxlength="120">
     <label class="login-label" for="dkTDesc">Description (optional)</label>
     <textarea class="login-input" id="dkTDesc" maxlength="500"></textarea>
-    <label class="login-label" for="dkTLink">Link (https:// দিয়ে শুরু, {user_id} থাকতে হবে)</label>
+    <label class="login-label" for="dkTLink">Link (must start with https:// and include {user_id})</label>
     <input class="login-input" id="dkTLink" placeholder="https://example.com/?uid={user_id}">
-    <label class="login-label" for="dkTReward">Reward coins (শুধু দেখানোর জন্য)</label>
+    <label class="login-label" for="dkTReward">Reward coins (display only)</label>
     <input class="login-input" id="dkTReward" type="number" min="0" step="1">
-    <label class="login-label" for="dkTSort">Order (ছোট সংখ্যা আগে দেখায়)</label>
+    <label class="login-label" for="dkTSort">Order (smaller number shows first)</label>
     <input class="login-input" id="dkTSort" type="number" step="1" value="0">
     <label class="login-label" for="dkTStatus">Status</label>
     <select class="login-input" id="dkTStatus"><option value="active">Active</option><option value="paused">Paused</option></select>
@@ -802,7 +881,7 @@
 <!-- CONFIRM MODAL (approve / reject) -->
 <div class="modal-overlay" id="confirmModal">
   <div class="modal-box">
-    <div class="modal-title" id="confirmTitle">আপনি নিশ্চিত?</div>
+    <div class="modal-title" id="confirmTitle">Are you sure?</div>
     <div class="modal-sub" id="confirmSub"></div>
     <div class="modal-actions">
       <button class="btn btn-outline" id="confirmCancelBtn" style="flex:1;">Cancel</button>
@@ -906,36 +985,113 @@
   });
 
   // ---------- dashboard ----------
+  const DSH_RATE = 1000; // coins per USD
+  const dUsd = c => '$' + (Number(c || 0) / DSH_RATE).toFixed(2);
+  const dNum = n => Number(n || 0).toLocaleString('en-US');
+  const dSet = (id, v) => { const e = document.getElementById(id); if(e) e.textContent = v; };
+  const dHour = h => (h % 12 || 12) + (h < 12 ? 'a' : 'p');
+  function dTime(t){
+    const p = String(t || '0:0:0').split(':').map(Number);
+    return ((p[0] % 12) || 12) + ':' + String(p[1] || 0).padStart(2, '0') + ' ' + (p[0] < 12 ? 'AM' : 'PM');
+  }
+  function dAgo(sec){
+    if(sec < 60) return 'just now';
+    const m = Math.floor(sec / 60); if(m < 60) return m + ' min ago';
+    const h = Math.floor(m / 60); if(h < 24) return h + 'h ' + (m % 60) + 'm ago';
+    return Math.floor(h / 24) + 'd ago';
+  }
+  function dTrend(cur, prev){
+    if(!prev) return cur ? 'No earnings yesterday' : 'No change';
+    const p = (cur - prev) / prev * 100;
+    return (p >= 0 ? '▲ ' : '▼ ') + Math.abs(p).toFixed(0) + '% vs yesterday';
+  }
+  function dBars(el, axis, items, label){
+    const max = Math.max(1, ...items.map(i => i.v));
+    document.getElementById(el).innerHTML = items.map(i =>
+      '<div class="dsh-b' + (i.v ? '' : ' zero') + '" data-tip="' + escapeHTML(i.tip) + '"><div style="height:' + (i.v ? Math.max(4, i.v / max * 100) : 3) + '%"></div></div>').join('');
+    document.getElementById(axis).innerHTML = items.map((i, k) => '<span>' + (label(i, k) || '') + '</span>').join('');
+  }
+
   async function loadDashboard(){
     const body = document.getElementById('recentActivityBody');
-    try{
-      const stats = await getJSON('/api/admin/dashboard-stats');
-      document.getElementById('statPendingPayout').textContent = fmtMoney(stats.pendingPayoutUsd);
-      document.getElementById('statPendingCount').textContent = stats.pendingCount;
-      document.getElementById('statTotalUsers').textContent = stats.totalUsers;
-      document.getElementById('statTotalPaid').textContent = fmtMoney(stats.totalPaidOutUsd);
-      document.getElementById('statTopEarner').textContent = stats.topEarner
-        ? stats.topEarner.username + ' (' + Number(stats.topEarner.totalEarning || 0).toLocaleString() + ')'
-        : 'No activity yet today';
+    const [sr, ar] = await Promise.allSettled([
+      getJSON('/api/admin/dashboard-stats'),
+      getJSON('/api/admin/activity-log?range=today&page=1')
+    ]);
 
-      if(!stats.recentWithdrawals || !stats.recentWithdrawals.length){
-        body.innerHTML = '<tr><td colspan="6">No withdrawal requests yet</td></tr>';
-        return;
+    if(sr.status === 'fulfilled'){
+      const st = sr.value, pc = Number(st.pendingCount || 0);
+      dSet('dkPending', fmtMoney(st.pendingPayoutUsd));
+      dSet('dkPendingSub', pc + ' pending request' + (pc === 1 ? '' : 's'));
+      dSet('dkPaid', fmtMoney(st.totalPaidOutUsd));
+      dSet('dkPaidSub', 'All time');
+      dSet('dkUsers', dNum(st.totalUsers));
+      dSet('dkUsersSub', st.topEarner ? 'Top earner: ' + st.topEarner.username : 'No earners yet');
+      const list = (st.recentWithdrawals || []).slice(0, 6);
+      if(!list.length){
+        body.innerHTML = '<tr><td colspan="4" class="dsh-empty">No withdrawal requests yet</td></tr>';
+      } else {
+        body.innerHTML = list.map(w => (
+          '<tr class="data-row" data-id="' + w.id + '">' +
+            '<td><div class="cell-primary">' + escapeHTML(w.username) + '</div><div class="cell-secondary" style="text-transform:capitalize;">' + escapeHTML(w.method) + ' · ' + fmtWhen(w.createdAt) + '</div></td>' +
+            '<td><div class="cell-primary">' + fmtMoney(w.amountUsd) + '</div><div class="cell-secondary">' + dNum(w.coinsUsed) + ' coins</div></td>' +
+            '<td>' + statusPillHTML(w.status) + '</td>' +
+            '<td style="text-align:right;">' + (w.status === 'pending' ? actionButtonsHTML(w.id) : '—') + '</td>' +
+          '</tr>'
+        )).join('');
+        wireRowClicks(body, st.recentWithdrawals, openPaymentDetailById);
+        wireActionButtons(body, () => loadDashboard());
       }
-      body.innerHTML = stats.recentWithdrawals.map(w => (
-        '<tr class="data-row" data-id="' + w.id + '">' +
-          '<td><div class="cell-primary">' + escapeHTML(w.username) + '</div><div class="cell-secondary">' + escapeHTML(w.email) + '</div></td>' +
-          '<td style="text-transform:capitalize;">' + escapeHTML(w.method) + '</td>' +
-          '<td>' + w.coinsUsed + ' coins<div class="cell-secondary">' + fmtMoney(w.amountUsd) + '</div></td>' +
-          '<td>' + statusPillHTML(w.status) + '</td>' +
-          '<td>' + fmtWhen(w.createdAt) + '</td>' +
-          '<td style="text-align:right;">' + (w.status === 'pending' ? actionButtonsHTML(w.id) : '—') + '</td>' +
-        '</tr>'
-      )).join('');
-      wireRowClicks(body, stats.recentWithdrawals, openPaymentDetailById);
-      wireActionButtons(body, () => loadDashboard());
-    }catch(ex){
-      body.innerHTML = '<tr><td colspan="6">Could not load dashboard. Please try again.</td></tr>';
+    } else {
+      body.innerHTML = '<tr><td colspan="4" class="dsh-empty">Could not load withdrawals. Please try again.</td></tr>';
+    }
+
+    const rec = document.getElementById('dshRecentOffers');
+    if(ar.status === 'fulfilled'){
+      const d = ar.value, t = d.summary.today, y = d.summary.yesterday || { coins:0, count:0, users:0 }, m = d.summary.month;
+      dSet('dkToday', dUsd(t.coins));
+      dSet('dkTodaySub', dNum(t.coins) + ' coins · ' + dTrend(t.coins, y.coins));
+      dSet('dkYest', dUsd(y.coins));
+      dSet('dkYestSub', dNum(y.coins) + ' coins · ' + dNum(y.count) + ' offers');
+      dSet('dkMonth', dUsd(m.coins));
+      dSet('dkMonthSub', dNum(m.coins) + ' coins · ' + dNum(m.count) + ' offers');
+      dSet('dkOffers', dNum(t.count));
+      dSet('dkOffersSub', t.count ? 'Avg ' + dNum(Math.round(t.coins / t.count)) + ' coins per offer' : 'No offers yet');
+      dSet('dkActive', dNum(t.users));
+      dSet('dkActiveSub', 'Earned today');
+
+      const lastTs = d.summary.lastTs || t.lastTs, el = document.getElementById('dshStatus');
+      if(!lastTs){ el.className = 'dsh-status dead'; dSet('dshStatusTxt', 'No earnings yet'); }
+      else {
+        const sec = d.nowTs - lastTs, min = sec / 60;
+        el.className = 'dsh-status ' + (min <= 30 ? 'ok' : min <= 180 ? 'slow' : 'dead');
+        dSet('dshStatusTxt', (min <= 30 ? 'Earnings live' : min <= 180 ? 'Earnings slow' : 'Earnings stopped?') + ' · last ' + dAgo(sec));
+      }
+      dSet('dshUpdated', 'Updated ' + new Date().toLocaleTimeString('en-US'));
+
+      dBars('dshBars', 'dshAxis', (d.hourlyToday || []).map(b => ({ v:b.coins, h:b.hour, tip: dHour(b.hour) + ' · ' + dUsd(b.coins) + ' · ' + b.count + ' offers' })), (i, k) => k % 3 === 0 ? dHour(i.h) : '');
+
+      const cmp = document.getElementById('dshCmp');
+      if(Array.isArray(d.daily7) && d.daily7.length){
+        dSet('dshCmpTitle', 'Last 7 Days');
+        cmp.innerHTML = '<div class="dsh-bars" id="dshBars7"></div><div class="dsh-axis" id="dshAxis7"></div>';
+        dBars('dshBars7', 'dshAxis7', d.daily7.map(x => ({ v:x.coins, d:String(x.date).slice(5), tip: x.date + ' · ' + dUsd(x.coins) })), i => i.d);
+      } else {
+        dSet('dshCmpTitle', 'Today vs Yesterday');
+        const mx = Math.max(1, t.coins, y.coins);
+        const row = (n, c) => '<div class="dsh-hrow"><span>' + n + '</span><div class="dsh-track"><i style="width:' + Math.max(c ? 3 : 0, c / mx * 100) + '%"></i></div><b>' + dUsd(c) + '</b></div>';
+        cmp.innerHTML = row('Today', t.coins) + row('Yesterday', y.coins) + '<div class="dsh-note">' + dTrend(t.coins, y.coins) + '</div>';
+      }
+
+      const rows = (d.list || []).slice(0, 8);
+      rec.innerHTML = rows.length ? rows.map(r =>
+        '<tr><td><div class="cell-primary dsh-offer" title="' + escapeHTML(r.offer) + '">' + escapeHTML(r.offer || '—') + '</div><div class="cell-secondary" style="text-transform:capitalize;">' + escapeHTML(r.provider) + '</div></td>' +
+        '<td>' + escapeHTML(r.username) + '</td>' +
+        '<td style="text-align:right;color:var(--green);font-weight:800;white-space:nowrap;">+' + dNum(r.coins) + '</td>' +
+        '<td style="white-space:nowrap;">' + dTime(r.time) + '</td></tr>').join('')
+        : '<tr><td colspan="4" class="dsh-empty">No earnings recorded today</td></tr>';
+    } else {
+      rec.innerHTML = '<tr><td colspan="4" class="dsh-empty">Could not load earnings. Please try again.</td></tr>';
     }
   }
 
@@ -966,10 +1122,10 @@
   const confirmModal = document.getElementById('confirmModal');
   let pendingConfirmAction = null;
   function confirmStatusChange(id, status, onDone){
-    document.getElementById('confirmTitle').textContent = 'আপনি নিশ্চিত?';
+    document.getElementById('confirmTitle').textContent = 'Are you sure?';
     document.getElementById('confirmSub').textContent = status === 'completed'
-      ? 'এই withdrawal request Approved মার্ক করা হবে। এটা টাকা পাঠানোর কনফার্মেশন — নিশ্চিত হয়ে তারপর কনফার্ম করুন।'
-      : 'এই withdrawal request Reject করা হবে এবং ইউজারের coins ফেরত দেওয়া হবে।';
+      ? 'This withdrawal request will be marked as Approved. This confirms that the money has been sent, so confirm only after sending it.'
+      : 'This withdrawal request will be rejected and the user’s coins will be refunded.';
     pendingConfirmAction = async () => {
       const okBtn = document.getElementById('confirmOkBtn');
       okBtn.disabled = true; okBtn.textContent = 'Working…';
@@ -1274,8 +1430,8 @@
       }));
       body.querySelectorAll('[data-dk-del]').forEach(b => b.addEventListener('click', () => {
         const t = dkTasks.find(x => x.id === b.dataset.dkDel);
-        document.getElementById('confirmTitle').textContent = 'Task মুছে ফেলবেন?';
-        document.getElementById('confirmSub').textContent = '“' + t.title + '” পুরোপুরি মুছে যাবে। অস্থায়ীভাবে বন্ধ রাখতে চাইলে Pause ব্যবহার করুন।';
+        document.getElementById('confirmTitle').textContent = 'Delete this task?';
+        document.getElementById('confirmSub').textContent = '“' + t.title + '” will be permanently deleted. Use Pause if you only want to turn it off for now.';
         pendingConfirmAction = async () => {
           try{ await postJSON('/api/admin/desk-tasks', { action: 'delete', id: t.id }); closeConfirm(); dkLoadTasks(); }
           catch(ex){ alert(ex.message); }
@@ -1362,10 +1518,10 @@
   function dkConfirmWd(id, status){
     const w = dkWdData.find(x => x.id === id);
     const info = fmtMoney(w.amountUsd) + ' · ' + w.method + ' · ' + w.address;
-    document.getElementById('confirmTitle').textContent = 'আপনি নিশ্চিত?';
+    document.getElementById('confirmTitle').textContent = 'Are you sure?';
     document.getElementById('confirmSub').textContent = status === 'completed'
-      ? 'Approved মার্ক করা হবে। টাকা আসলে পাঠানোর পরেই কনফার্ম করুন। ' + info
-      : 'Reject করা হবে এবং coins টিমের balance-এ ফেরত যাবে। ' + info;
+      ? 'Will be marked as Approved. Confirm only after the money has actually been sent. ' + info
+      : 'Will be rejected and the coins will return to the team’s balance. ' + info;
     pendingConfirmAction = async () => {
       const okBtn = document.getElementById('confirmOkBtn');
       okBtn.disabled = true; okBtn.textContent = 'Working…';
@@ -1530,24 +1686,24 @@
     let auto = true, rowsAcc = [];
     const $ = id => document.getElementById(id);
     const nf = n => Number(n || 0).toLocaleString('en-US');
-    const usd = c => '≈ $' + (c / COINS_PER_USD).toFixed(2);
+    const usd = c => '$' + (c / COINS_PER_USD).toFixed(2);
     function t12(t){
       const [h, m, s] = String(t || '0:0:0').split(':').map(Number);
       return ((h % 12) || 12) + ':' + String(m).padStart(2, '0') + ':' + String(s || 0).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM');
     }
     function ago(sec){
-      if(sec < 60) return 'এইমাত্র';
-      const m = Math.floor(sec / 60); if(m < 60) return m + ' মিনিট আগে';
+      if(sec < 60) return 'just now';
+      const m = Math.floor(sec / 60); if(m < 60) return m + ' min ago';
       const h = Math.floor(m / 60);
-      if(h >= 24) return Math.floor(h / 24) + ' দিন ' + (h % 24) + ' ঘন্টা আগে';
-      return h + ' ঘন্টা ' + (m % 60) + ' মি. আগে';
+      if(h >= 24) return Math.floor(h / 24) + 'd ' + (h % 24) + 'h ago';
+      return h + 'h ' + (m % 60) + 'm ago';
     }
     function hLabel(h){ return (h % 12 || 12) + (h < 12 ? 'a' : 'p'); }
 
     function renderSummary(d){
       const s = d.summary.today;
       const bdNow = new Date((d.nowTs + 6 * 3600) * 1000);
-      const dfmt = dt => dt.toLocaleDateString('bn-BD', { timeZone:'UTC', day:'numeric', month:'long' });
+      const dfmt = dt => dt.toLocaleDateString('en-US', { timeZone:'UTC', day:'numeric', month:'long' });
       $('actTodayDate').textContent = dfmt(bdNow);
       $('actYDate').textContent = dfmt(new Date(bdNow.getTime() - 86400000));
       $('actH24Coins').textContent = nf(s.coins);
@@ -1557,41 +1713,42 @@
       const el = $('actStatus');
       const lastTs = d.summary.lastTs || s.lastTs;
       if(!lastTs){
-        el.className = 'act-status dead'; $('actStatusTxt').textContent = 'কোনো ইনকাম পাওয়া যায়নি'; $('actH24Last').textContent = '—';
+        el.className = 'act-status dead'; $('actStatusTxt').textContent = 'No earnings found'; $('actH24Last').textContent = '—';
       } else {
         const sec = d.nowTs - lastTs, min = sec / 60;
         $('actH24Last').textContent = ago(sec);
-        if(min <= 30){ el.className = 'act-status ok'; $('actStatusTxt').textContent = 'ইনকাম চলছে'; }
-        else if(min <= 180){ el.className = 'act-status slow'; $('actStatusTxt').textContent = 'ইনকাম ধীর — শেষ ইনকাম ' + ago(sec); }
-        else { el.className = 'act-status dead'; $('actStatusTxt').textContent = 'ইনকাম বন্ধ? শেষ ইনকাম ' + ago(sec); }
+        if(min <= 30){ el.className = 'act-status ok'; $('actStatusTxt').textContent = 'Earnings are live'; }
+        else if(min <= 180){ el.className = 'act-status slow'; $('actStatusTxt').textContent = 'Earnings are slow — last earning ' + ago(sec); }
+        else { el.className = 'act-status dead'; $('actStatusTxt').textContent = 'Earnings stopped? Last earning ' + ago(sec); }
       }
       const hrs = d.hourlyToday || [];
       const max = Math.max(1, ...hrs.map(b => b.coins));
       $('actBars').innerHTML = hrs.map(b =>
-        '<div class="act-bar' + (b.coins ? '' : ' zero') + '" data-tip="' + hLabel(b.hour) + ' · ' + nf(b.coins) + ' coins · ' + b.count + ' অফার"><div style="height:' + (b.coins ? Math.max(4, b.coins / max * 100) : 3) + '%"></div></div>').join('');
+        '<div class="act-bar' + (b.coins ? '' : ' zero') + '" data-tip="' + hLabel(b.hour) + ' · ' + usd(b.coins) + ' (' + nf(b.coins) + ' coins) · ' + b.count + ' offers"><div style="height:' + (b.coins ? Math.max(4, b.coins / max * 100) : 3) + '%"></div></div>').join('');
       $('actAxis').innerHTML = hrs.map((b, i) => '<span>' + (i % 3 === 0 ? hLabel(b.hour) : '') + '</span>').join('');
 
       const t = d.summary.yesterday || { coins:0, count:0, users:0 }, m = d.summary.month;
-      $('actTCoins').textContent = nf(t.coins) + ' coins';
-      $('actTSub').textContent = usd(t.coins) + ' · ' + nf(t.count) + ' অফার · ' + nf(t.users) + ' ইউজার';
-      $('actMCoins').textContent = nf(m.coins) + ' coins';
-      $('actMSub').textContent = usd(m.coins) + ' · ' + nf(m.count) + ' অফার · ' + nf(m.users) + ' ইউজার';
-      $('actAvg').textContent = m.count ? nf(Math.round(m.coins / m.count)) : '—';
+      $('actTCoins').textContent = usd(t.coins);
+      $('actTSub').textContent = nf(t.coins) + ' coins · ' + nf(t.count) + ' offers · ' + nf(t.users) + ' users';
+      $('actMCoins').textContent = usd(m.coins);
+      $('actMSub').textContent = nf(m.coins) + ' coins · ' + nf(m.count) + ' offers · ' + nf(m.users) + ' users';
+      $('actAvg').textContent = m.count ? '$' + (m.coins / m.count / COINS_PER_USD).toFixed(3) : '—';
+      $('actAvgSub').textContent = m.count ? nf(Math.round(m.coins / m.count)) + ' coins per offer' : '';
 
       const sel = $('actProv'), cur = sel.value;
       if(sel.options.length - 1 !== d.providers.length){
-        sel.innerHTML = '<option value="">সব প্রোভাইডার</option>' + d.providers.map(p => '<option>' + escapeHTML(p) + '</option>').join('');
+        sel.innerHTML = '<option value="">All providers</option>' + d.providers.map(p => '<option>' + escapeHTML(p) + '</option>').join('');
         sel.value = cur;
       }
     }
 
     function renderList(d){
-      $('actRsum').innerHTML = 'মোট <b>' + nf(d.range.count) + '</b> টি ইনকাম · <b>' + nf(d.range.coins) + '</b> coins (' + usd(d.range.coins).slice(2) + ')';
+      $('actRsum').innerHTML = '<b>' + nf(d.range.count) + '</b> earnings · <b>' + usd(d.range.coins) + '</b> (' + nf(d.range.coins) + ' coins)';
       $('actRows').innerHTML = rowsAcc.length ? rowsAcc.map(r =>
         '<tr><td><div class="act-offer" title="' + escapeHTML(r.offer) + '">' + escapeHTML(r.offer || '—') + '</div><span class="act-pill">' + escapeHTML(r.provider) + '</span></td>' +
         '<td>' + escapeHTML(r.username) + '</td><td class="act-coins">+' + nf(r.coins) + '</td>' +
         '<td class="act-dim">' + escapeHTML(r.date) + '</td><td class="act-dim">' + t12(r.time) + '</td></tr>').join('')
-        : '<tr><td colspan="5" class="act-empty">এই রেঞ্জে কোনো ইনকাম নেই</td></tr>';
+        : '<tr><td colspan="5" class="act-empty">No earnings in this range</td></tr>';
       $('actMoreBtn').style.display = d.hasMore ? 'block' : 'none';
     }
 
@@ -1603,9 +1760,9 @@
         $('actErr').style.display = 'none';
         if(!append){ renderSummary(d); rowsAcc = d.list; } else rowsAcc = rowsAcc.concat(d.list);
         renderList(d);
-        $('actUpdated').textContent = 'আপডেট: ' + new Date().toLocaleTimeString('en-US');
+        $('actUpdated').textContent = 'Updated: ' + new Date().toLocaleTimeString('en-US');
       }catch(e){
-        $('actErr').textContent = 'লোড করা যায়নি: ' + e.message; $('actErr').style.display = 'block';
+        $('actErr').textContent = 'Could not load: ' + e.message; $('actErr').style.display = 'block';
       }
     }
 
