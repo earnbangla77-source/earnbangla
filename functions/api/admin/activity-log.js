@@ -12,6 +12,8 @@ const RANGES = {
   "yesterday": `date(oc.created_at,'${TZ}') = date('now','${TZ}','-1 day')`,
   "7d":    "oc.created_at >= datetime('now','-7 days')",
   "month": `strftime('%Y-%m',oc.created_at,'${TZ}') = strftime('%Y-%m','now','${TZ}')`,
+  // গত ক্যালেন্ডার মাস (বাংলাদেশ সময়) — যেমন জানুয়ারিতে থাকলে ১–৩১ ডিসেম্বর
+  "lastmonth": `strftime('%Y-%m',oc.created_at,'${TZ}') = strftime('%Y-%m','now','${TZ}','start of month','-1 month')`,
 };
 
 const json = (obj, status = 200) =>
@@ -62,7 +64,7 @@ export async function onRequestGet({ request, env }) {
         binds.push(like, like, like);
       }
 
-      const [h24, today, yesterday, month, hourly, provs, tot, list, lastAny, daily] = await env.DB.batch([
+      const [h24, today, yesterday, month, hourly, provs, tot, list, lastAny, daily, lastMonth] = await env.DB.batch([
         stat(RANGES["24h"]),
         stat(RANGES["today"]),
         stat(RANGES["yesterday"]),
@@ -101,6 +103,8 @@ export async function onRequestGet({ request, env }) {
             WHERE ${base} AND date(oc.created_at,'${TZ}') >= date('now','${TZ}','-6 days')
             GROUP BY d`
         ),
+        // গত মাসের মোট ইনকাম — ড্যাশবোর্ডের "Last Month" কার্ডের জন্য
+        stat(RANGES["lastmonth"]),
       ]);
 
       const dmap = {};
@@ -134,7 +138,7 @@ export async function onRequestGet({ request, env }) {
       return json({
         nowTs: Math.floor(Date.now() / 1000),
         summary: {
-          h24: fix(h24), today: fix(today), yesterday: fix(yesterday), month: fix(month),
+          h24: fix(h24), today: fix(today), yesterday: fix(yesterday), month: fix(month), lastMonth: fix(lastMonth),
           lastTs: (lastAny.results[0] && lastAny.results[0].last_ts) || null,
         },
         hourlyToday: buckets,

@@ -578,7 +578,7 @@
           <div class="dsh-kpi reveal"><div class="dsh-kl"><svg class="icon"><use href="#i-clock"></use></svg>Yesterday</div><div class="dsh-kv" id="dkYest">—</div><div class="dsh-ks" id="dkYestSub"></div></div>
           <div class="dsh-kpi reveal"><div class="dsh-kl"><svg class="icon"><use href="#i-bars"></use></svg>This Month</div><div class="dsh-kv" id="dkMonth">—</div><div class="dsh-ks" id="dkMonthSub"></div></div>
           <div class="dsh-kpi reveal"><div class="dsh-kl"><svg class="icon"><use href="#i-sparkles"></use></svg>Offers Today</div><div class="dsh-kv" id="dkOffers">—</div><div class="dsh-ks" id="dkOffersSub"></div></div>
-          <div class="dsh-kpi reveal"><div class="dsh-kl"><svg class="icon"><use href="#i-users"></use></svg>Active Users Today</div><div class="dsh-kv" id="dkActive">—</div><div class="dsh-ks" id="dkActiveSub"></div></div>
+          <div class="dsh-kpi reveal"><div class="dsh-kl"><svg class="icon"><use href="#i-bars"></use></svg>Last Month</div><div class="dsh-kv" id="dkLastMonth">—</div><div class="dsh-ks" id="dkLastMonthSub"></div></div>
           <div class="dsh-kpi reveal"><div class="dsh-kl"><svg class="icon"><use href="#i-swap"></use></svg>Pending Payouts</div><div class="dsh-kv" id="dkPending">—</div><div class="dsh-ks" id="dkPendingSub"></div></div>
           <div class="dsh-kpi reveal"><div class="dsh-kl"><svg class="icon"><use href="#i-check"></use></svg>Total Paid Out</div><div class="dsh-kv" id="dkPaid">—</div><div class="dsh-ks" id="dkPaidSub"></div></div>
           <div class="dsh-kpi reveal"><div class="dsh-kl"><svg class="icon"><use href="#i-users"></use></svg>Total Users</div><div class="dsh-kv" id="dkUsers">—</div><div class="dsh-ks" id="dkUsersSub"></div></div>
@@ -1048,7 +1048,7 @@
 
     const rec = document.getElementById('dshRecentOffers');
     if(ar.status === 'fulfilled'){
-      const d = ar.value, t = d.summary.today, y = d.summary.yesterday || { coins:0, count:0, users:0 }, m = d.summary.month;
+      const d = ar.value, t = d.summary.today, y = d.summary.yesterday || { coins:0, count:0, users:0 }, m = d.summary.month, lm = d.summary.lastMonth || { coins:0, count:0, users:0 };
       dSet('dkToday', dUsd(t.coins));
       dSet('dkTodaySub', dNum(t.coins) + ' coins · ' + dTrend(t.coins, y.coins));
       dSet('dkYest', dUsd(y.coins));
@@ -1057,8 +1057,8 @@
       dSet('dkMonthSub', dNum(m.coins) + ' coins · ' + dNum(m.count) + ' offers');
       dSet('dkOffers', dNum(t.count));
       dSet('dkOffersSub', t.count ? 'Avg ' + dNum(Math.round(t.coins / t.count)) + ' coins per offer' : 'No offers yet');
-      dSet('dkActive', dNum(t.users));
-      dSet('dkActiveSub', 'Earned today');
+      dSet('dkLastMonth', dUsd(lm.coins));
+      dSet('dkLastMonthSub', dNum(lm.coins) + ' coins · ' + dNum(lm.count) + ' offers');
 
       const lastTs = d.summary.lastTs || t.lastTs, el = document.getElementById('dshStatus');
       if(!lastTs){ el.className = 'dsh-status dead'; dSet('dshStatusTxt', 'No earnings yet'); }
