@@ -1441,6 +1441,7 @@ const FEATURED_OFFERWALLS = [
   { name: 'PikoWall',   slug: 'pikowall',   wordmark: 'PIKOWALL',   bg: 'linear-gradient(160deg,#0f2f3a,#081a20)' },
   { name: 'LeadXWall',  slug: 'leadxwall',  wordmark: 'LEADXWALL',  bg: 'linear-gradient(160deg,#2a1a4a,#120a24)' },
   { name: 'CPX Research', slug: 'cpx',     wordmark: 'CPX RESEARCH', bg: 'linear-gradient(160deg,#0b3a33,#06201c)' },
+  { name: 'TimeWall',   slug: 'timewall',   wordmark: 'TIMEWALL',   bg: 'linear-gradient(160deg,#1565c0,#0a2f5c)' },
 ];
 
 function partnerCardHTML(p){
@@ -1549,6 +1550,10 @@ function openOfferwall(partner){
   }
   if(partner === 'AdLoot'){
     openAdlootOfferwall();
+    return;
+  }
+  if(partner === 'TimeWall'){
+    openTimewallOfferwall();
     return;
   }
   if(partner === 'CPX Research'){
@@ -2161,11 +2166,31 @@ function openCpxOfferwall(){
   owIframe.src = `https://offers.cpx-research.com/index.php?app_id=${CPX_APP_ID}&ext_user_id=${encodeURIComponent(currentUserId)}`;
 }
 
+// ---------- TimeWall — iframe (no JSON feed) ----------
+// uid comes back as {userID} in the postback. Coins are credited by
+// functions/api/offers/timewall-postback.js (needs TIMEWALL_SECRET_KEY).
+const TIMEWALL_OID = 'c99959371ebc649f';
+
+function openTimewallOfferwall(){
+  owBrandName.textContent = 'TimeWall';
+  owOverlay.classList.add('show');
+  document.body.style.overflow = 'hidden';
+
+  if(!currentUserId){
+    setOfferwallMode('grid');
+    owGrid.innerHTML = '<div class="ow-empty">অফার দেখতে আগে সাইন ইন করুন।</div>';
+    return;
+  }
+
+  setOfferwallMode('iframe');
+  owIframe.src = `https://timewall.io/users/login?oid=${TIMEWALL_OID}&uid=${encodeURIComponent(currentUserId)}`;
+}
+
 function closeOfferwall(){
   owOverlay.classList.remove('show');
   document.body.style.overflow = '';
   closeOfferDetail();
-  owIframe.src = 'about:blank'; // stop the LeadXWall / PikoWall / Prime Wall / RadiantWall / PaidBucksy / GemiAd / Nexowall / VortexWall / Gamwall / AdBreak Media / AdLoot iframe running in the background
+  owIframe.src = 'about:blank'; // stop the LeadXWall / PikoWall / Prime Wall / RadiantWall / PaidBucksy / GemiAd / Nexowall / VortexWall / Gamwall / AdBreak Media / AdLoot / TimeWall iframe running in the background
 }
 
 owClose.addEventListener('click', closeOfferwall);
