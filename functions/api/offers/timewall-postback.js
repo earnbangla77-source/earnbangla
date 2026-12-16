@@ -3,9 +3,10 @@
 // TimeWall server-to-server postback (GET).
 //
 // TimeWall dashboard -> Placement -> Postback URL:
-// https://earn-bangla.com/api/offers/timewall-postback?userid={userID}&txid={transactionID}&revenue={revenue}&currency={currencyAmount}&hash={hash}&ip={ip}&type={type}&withdrawid={withdrawid}&reason={reason}&offername={offername}&offerdetail={offerdetail}
+// https://earn-bangla.com/api/offers/timewall-postback?userid={userID}&txid={transactionID}&revenue={revenue}&currency={currencyAmount}&ip={ip}&type={type}&withdrawid={withdrawid}&reason={reason}&offername={offername}&offerdetail={offerdetail}&signature={signature}
 //
-// Signature: SHA256(userID + revenue + SECRET_KEY)
+// Signature: HMAC-SHA256(SECRET_KEY) of the URL up to "?" followed by every
+// query parameter except "signature", sorted by name, as name+value.
 //
 // Secret (never write it in this file):
 //   wrangler pages secret put TIMEWALL_SECRET_KEY --project-name=earnbangla
@@ -22,27 +23,42 @@ function reply(body, status = 200) {
   return new Response(body, { status, headers: { "content-type": "text/plain" } });
 }
 
-async function sha256(text) {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+// crypto.subtle.verify compares in constant time
+async function validSignature(url, secret) {
+  const signature = url.searchParams.get("signature") || "";
+  if (!/^[0-9a-f]{64}$/.test(signature)) return false;
+
+  const data =
+    url.origin + url.pathname +
+    [...url.searchParams]
+      .filter(([name]) => name !== "signature")
+      .sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0))
+      .map(([name, value]) => name + value)
+      .join("");
+
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]
+  );
+  const bytes = new Uint8Array(signature.match(/../g).map((h) => parseInt(h, 16)));
+  return crypto.subtle.verify("HMAC", key, bytes, enc.encode(data));
 }
 
 async function handlePostback(request, env) {
-  // The hash does not cover txid or currency, so the IP check matters.
   // For a manual test only: set TIMEWALL_SKIP_IP_CHECK = "1", then remove it.
   const sourceIp = request.headers.get("CF-Connecting-IP") || "";
   if (env.TIMEWALL_SKIP_IP_CHECK !== "1" && !TIMEWALL_IPS.includes(sourceIp)) {
     return reply("IP not allowed: " + sourceIp, 403);
   }
 
-  const params = new URL(request.url).searchParams;
+  const url = new URL(request.url);
+  const params = url.searchParams;
   const userId = params.get("userid") || "";
   const transId = params.get("txid") || "";
-  const revenueRaw = params.get("revenue") || ""; // raw string for the hash
+  const revenueRaw = params.get("revenue") || "";
   const currency = parseFloat(params.get("currency"));
   const type = (params.get("type") || "").toLowerCase();
   const offerName = (params.get("offername") || "timewall").slice(0, 100);
-  const signature = (params.get("hash") || "").toLowerCase();
 
   const secret = env.TIMEWALL_SECRET_KEY || "";
   if (!secret) return reply("Missing TIMEWALL_SECRET_KEY", 500);
@@ -51,7 +67,7 @@ async function handlePostback(request, env) {
     return reply("Missing or invalid parameters", 400);
   }
 
-  if (signature !== (await sha256(userId + revenueRaw + secret))) {
+  if (!(await validSignature(url, secret))) {
     return reply("Signature doesn't match", 403);
   }
 
