@@ -1440,6 +1440,7 @@ const FEATURED_OFFERWALLS = [
   { name: 'AdLoot',     slug: 'adloot',     wordmark: 'ADLOOT',     bg: 'linear-gradient(160deg,#2a1a4a,#150d28)' },
   { name: 'PikoWall',   slug: 'pikowall',   wordmark: 'PIKOWALL',   bg: 'linear-gradient(160deg,#0f2f3a,#081a20)' },
   { name: 'LeadXWall',  slug: 'leadxwall',  wordmark: 'LEADXWALL',  bg: 'linear-gradient(160deg,#2a1a4a,#120a24)' },
+  { name: 'CPX Research', slug: 'cpx',     wordmark: 'CPX RESEARCH', bg: 'linear-gradient(160deg,#0b3a33,#06201c)' },
 ];
 
 function partnerCardHTML(p){
@@ -1548,6 +1549,10 @@ function openOfferwall(partner){
   }
   if(partner === 'AdLoot'){
     openAdlootOfferwall();
+    return;
+  }
+  if(partner === 'CPX Research'){
+    openCpxOfferwall();
     return;
   }
 }
@@ -2134,6 +2139,26 @@ function openAdlootOfferwall(){
 
   setOfferwallMode('iframe');
   owIframe.src = `https://adloot.io/wall?placementID=${ADLOOT_PLACEMENT_ID}&sid=${encodeURIComponent(currentUserId)}`;
+}
+
+// ---------- CPX Research — survey wall iframe (no JSON feed) ----------
+// ext_user_id comes back as {user_id} in the postback. Coins are credited by
+// functions/api/offers/cpx-postback.js (needs the CPX_SECURE_HASH secret).
+const CPX_APP_ID = '36113';
+
+function openCpxOfferwall(){
+  owBrandName.textContent = 'CPX Research';
+  owOverlay.classList.add('show');
+  document.body.style.overflow = 'hidden';
+
+  if(!currentUserId){
+    setOfferwallMode('grid');
+    owGrid.innerHTML = '<div class="ow-empty">অফার দেখতে আগে সাইন ইন করুন।</div>';
+    return;
+  }
+
+  setOfferwallMode('iframe');
+  owIframe.src = `https://offers.cpx-research.com/index.php?app_id=${CPX_APP_ID}&ext_user_id=${encodeURIComponent(currentUserId)}`;
 }
 
 function closeOfferwall(){
