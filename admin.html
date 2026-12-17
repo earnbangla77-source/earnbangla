@@ -1795,5 +1795,81 @@
   })();
 </script>
 
+<!-- ===== Mail to user ===== -->
+<div class="modal-overlay" id="mailModal">
+  <div class="modal-box wide" style="max-height:90vh;overflow:auto">
+    <div class="modal-title">ইউজারকে মেইল পাঠান</div>
+    <div class="modal-sub" id="mailTo"></div>
+    <select class="login-input" id="mailTpl"></select>
+    <input class="login-input" id="mailSubject" placeholder="বিষয়" maxlength="150">
+    <textarea class="login-input" id="mailBody" rows="10" maxlength="4000" style="resize:vertical;line-height:1.7"></textarea>
+    <div class="modal-sub" id="mailMsg" style="margin:10px 0 0"></div>
+    <div class="modal-actions">
+      <button class="btn" id="mailCancel">বন্ধ করুন</button>
+      <button class="btn btn-green" id="mailSend">পাঠান</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const TPL = [
+    ['রিকোয়েস্ট পেয়েছি', 'আপনার উইথড্র রিকোয়েস্ট আমরা পেয়েছি', 'আপনার {amount} উইথড্র রিকোয়েস্টটি আমরা পেয়েছি। যাচাই শেষে আপনাকে জানানো হবে।'],
+    ['পেমেন্ট অ্যাপ্রুভড', 'আপনার পেমেন্ট অ্যাপ্রুভ হয়েছে ✅', 'সুখবর! আপনার {amount} পেমেন্ট অ্যাপ্রুভ হয়েছে এবং পাঠিয়ে দেওয়া হয়েছে। অনুগ্রহ করে আপনার ওয়ালেট চেক করুন।'],
+    ['পেমেন্টে দেরি (৩০ দিন)', 'আপনার পেমেন্ট প্রক্রিয়াধীন আছে', 'আপনার {amount} পেমেন্ট প্রক্রিয়াধীন আছে। অ্যাডভার্টাইজারদের কাছ থেকে পেমেন্ট সাধারণত ৩০ দিনের মধ্যে আসে। আগে এলে আপনাকে আগেই পেমেন্ট করে দেওয়া হবে, আর দেরিতে এলে পাওয়ার পর যত দ্রুত সম্ভব পাঠানো হবে।'],
+    ['ধৈর্য ধরার অনুরোধ', 'আপনার ধৈর্যের জন্য ধন্যবাদ', 'আপনার {amount} রিকোয়েস্টটি আমাদের নজরে আছে। একটু বেশি সময় লাগার জন্য আমরা দুঃখিত। আপডেট পেলেই জানাব।'],
+    ['রিকোয়েস্ট বাতিল', 'আপনার উইথড্র রিকোয়েস্ট সম্পর্কে', 'দুঃখিত, আপনার {amount} উইথড্র রিকোয়েস্টটি অনুমোদন করা যায়নি। কয়েন আপনার অ্যাকাউন্টে ফেরত দেওয়া হয়েছে। কারণ জানতে এই মেইলের রিপ্লাই দিন।'],
+    ['নিজে লিখব', '', '']
+  ];
+  let to = '', name = '', amount = '';
+  $('mailTpl').innerHTML = TPL.map((t, i) => '<option value="' + i + '">' + t[0] + '</option>').join('');
+  function fill(){
+    const t = TPL[$('mailTpl').value];
+    const text = t[2].replace('{amount} ', amount ? amount + ' ' : '');
+    $('mailSubject').value = t[1];
+    $('mailBody').value = 'প্রিয় ' + name + ',\n\n' + (text ? text + '\n\nআমাদের সাথে থাকার জন্য ধন্যবাদ।' : '');
+    $('mailMsg').textContent = '';
+  }
+  $('mailTpl').onchange = fill;
+  $('mailCancel').onclick = () => $('mailModal').classList.remove('show');
+  $('mailSend').onclick = async () => {
+    const btn = $('mailSend'), msg = $('mailMsg'), target = to;
+    btn.disabled = true; msg.textContent = 'পাঠানো হচ্ছে…';
+    try{
+      const res = await fetch('/api/admin/send-mail', { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ email: target, subject: $('mailSubject').value, message: $('mailBody').value }) });
+      const d = await res.json().catch(() => ({}));
+      if(!res.ok) throw new Error(d.error || 'মেইল পাঠানো যায়নি।');
+      if(target === to) msg.textContent = '✅ মেইল পাঠানো হয়েছে';
+    }catch(ex){ if(target === to) msg.textContent = ex.message; }
+    btn.disabled = false;
+  };
+  // Payments ও Users টেবিলের প্রতিটি সারিতে মেইল বাটন
+  ['paymentsBody', 'usersBody'].forEach(id => {
+    const body = $(id);
+    const add = () => body.querySelectorAll('tr.data-row').forEach(row => {
+      const mail = row.querySelector('.cell-secondary');
+      if(!mail || row.querySelector('.mail-btn')) return;
+      const email = mail.textContent.trim();
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'mail-btn'; b.textContent = '✉️'; b.title = 'মেইল পাঠান';
+      b.style.cssText = 'margin-left:8px;background:none;border:1px solid var(--border);border-radius:8px;cursor:pointer;padding:2px 8px';
+      b.onclick = e => {
+        e.stopPropagation();
+        to = email;
+        name = row.querySelector('.cell-primary').textContent.trim();
+        amount = id === 'paymentsBody' ? row.cells[4].textContent.trim() : '';
+        $('mailTo').textContent = name + ' · ' + email;
+        $('mailTpl').value = id === 'paymentsBody' ? '0' : String(TPL.length - 1);
+        fill();
+        $('mailModal').classList.add('show');
+      };
+      mail.appendChild(b);
+    });
+    new MutationObserver(add).observe(body, { childList: true });
+    add();
+  });
+})();
+</script>
 </body>
 </html>
