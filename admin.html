@@ -1797,10 +1797,10 @@
 
 <!-- ===== Mail to user ===== -->
 <style>
-#mailModal .modal-box{background:#fff;color:#1d1d28}
-#mailModal .modal-sub{color:#666677}
-#mailModal .login-input{background:#fff;color:#1d1d28;border:1px solid #d9d9e3;width:100%;margin-bottom:10px}
-#mailModal #mailCancel{color:#1d1d28;border:1px solid #d9d9e3}
+#mailModal .modal-box{background:#0A0A0F;color:#F4F4F8;border:1px solid #232333}
+#mailModal .modal-sub{color:#9A9AAD}
+#mailModal .login-input{background:#14141F;color:#F4F4F8;border:1px solid #232333;color-scheme:dark;width:100%;margin-bottom:10px}
+#mailModal #mailCancel{color:#F4F4F8;background:#14141F;border:1px solid #232333}
 </style>
 <div class="modal-overlay" id="mailModal">
   <div class="modal-box wide" style="max-height:90vh;overflow:auto">
@@ -1847,7 +1847,7 @@
       const res = await fetch('/api/admin/send-mail', { method:'POST', headers:{'Content-Type':'application/json'},
         body: JSON.stringify({ email: target, subject: $('mailSubject').value, message: $('mailBody').value, card: TPL[$('mailTpl').value][3] }) });
       const d = await res.json().catch(() => ({}));
-      if(!res.ok) throw new Error(d.error || 'Could not send the email.');
+      if(!res.ok) throw new Error(d.error || ('Could not send the email. (Error ' + res.status + ')'));
       if(target === to) msg.textContent = '✅ Email sent';
     }catch(ex){ if(target === to) msg.textContent = ex.message; }
     btn.disabled = false;
