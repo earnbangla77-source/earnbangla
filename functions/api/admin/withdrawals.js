@@ -35,9 +35,9 @@ export async function onRequestGet({ request, env }) {
     const query = `
       SELECT w.id, w.user_id, w.method, w.address, w.amount_usd, w.coins_used, w.status,
              w.created_at, w.updated_at,
-             u.username, u.email
+             COALESCE(u.username, 'Unknown user') AS username, COALESCE(u.email, '') AS email
       FROM withdrawals w
-      JOIN users u ON w.user_id = u.id
+      LEFT JOIN users u ON w.user_id = u.id
       WHERE 1=1 ${where}
       ORDER BY w.created_at DESC
       LIMIT ?

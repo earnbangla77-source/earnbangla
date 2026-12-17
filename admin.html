@@ -477,6 +477,49 @@
   #viewActivity .act-stat .act-num{font-size:19px;}
   #viewActivity .act-tbl td{padding:9px 10px;font-size:13px;}
   #viewActivity .act-tbl th{font-size:10.5px;padding:8px 10px;}
+
+  /* ===== Extra compact ===== */
+  .side-link{padding:6px 10px;font-size:12px;gap:8px;}
+  .side-link .icon{width:14px;height:14px;}
+  .topbar{padding-top:7px;padding-bottom:7px;}
+  .topbar-title{font-size:13px;}
+  .btn-sm{padding:5px 10px;font-size:11px;}
+  .btn-xs{padding:2px 7px;font-size:10px;}
+  .page{padding:10px 12px 16px;}
+  #viewDashboard{gap:8px;max-width:none;}
+  .dsh-status{font-size:10.5px;padding:2px 9px;}
+  .dsh-upd{font-size:10px;}
+  .dsh-kpis,.dsh-grid{gap:8px;}
+  .dsh-kpi{padding:7px 10px;}
+  .dsh-kl{font-size:10px;gap:5px;}
+  .dsh-kl .icon{width:11px;height:11px;}
+  .dsh-kv{font-size:14px;margin-top:2px;}
+  .dsh-ks{font-size:9.5px;margin-top:0;}
+  .dsh-panel{padding:8px 10px;}
+  .dsh-ph{margin-bottom:5px;}
+  .dsh-pt{font-size:11.5px;}
+  .dsh-link{font-size:10.5px;}
+  .dsh-bars{height:54px;}
+  .dsh-axis span{font-size:8.5px;}
+  .dsh-hrow{font-size:10.5px;margin-bottom:6px;}
+  .dsh-hrow b{font-size:11px;}
+  .dsh-note{font-size:10px;}
+  .dsh-tbl thead th{font-size:9.5px;padding:3px 6px;position:sticky;top:0;background:var(--panel);z-index:1;}
+  .dsh-tbl tbody tr td,.dsh-tbl tbody tr.data-row td{padding:3px 6px;font-size:11px;height:26px;white-space:nowrap;}
+  .dsh-tbl .cell-primary{font-size:11px;}
+  .dsh-tbl .status-pill{font-size:9px;padding:1px 6px;}
+  .dsh-tbl .mail-btn{margin-left:5px!important;padding:0 4px!important;font-size:9px;}
+  .dsh-more{display:block;flex:none;text-align:center;padding:5px 0 0;border-top:1px dashed var(--border);font-size:10.5px;font-weight:700;color:var(--orange);cursor:pointer;}
+  @media(min-width:1001px){
+    body.on-dash .main{height:100vh;height:100dvh;display:flex;flex-direction:column;min-height:0;overflow:hidden;}
+    body.on-dash .page{flex:1;min-height:0;overflow:auto;padding-bottom:10px;}
+    #viewDashboard{height:100%;}
+    #viewDashboard>*{flex:none;}
+    #viewDashboard>.dsh-grid-b{flex:1;min-height:190px;grid-template-rows:minmax(0,1fr);}
+    .dsh-grid-b .dsh-panel{display:flex;flex-direction:column;min-height:0;}
+    .dsh-grid-b .dsh-tbl{flex:1;min-height:0;overflow:auto;margin:0;}
+  }
+  @media(min-width:1400px){.dsh-kpis{grid-template-columns:repeat(8,1fr);}}
 </style>
 </head>
 <body>
@@ -574,53 +617,55 @@
           <span class="dsh-upd" id="dshUpdated"></span>
         </div>
         <div class="dsh-kpis">
-          <div class="dsh-kpi reveal"><div class="dsh-kl"><svg class="icon"><use href="#i-coin"></use></svg>Today’s Earnings</div><div class="dsh-kv" id="dkToday">—</div><div class="dsh-ks" id="dkTodaySub"></div></div>
-          <div class="dsh-kpi reveal"><div class="dsh-kl"><svg class="icon"><use href="#i-clock"></use></svg>Yesterday</div><div class="dsh-kv" id="dkYest">—</div><div class="dsh-ks" id="dkYestSub"></div></div>
-          <div class="dsh-kpi reveal"><div class="dsh-kl"><svg class="icon"><use href="#i-bars"></use></svg>This Month</div><div class="dsh-kv" id="dkMonth">—</div><div class="dsh-ks" id="dkMonthSub"></div></div>
-          <div class="dsh-kpi reveal"><div class="dsh-kl"><svg class="icon"><use href="#i-sparkles"></use></svg>Offers Today</div><div class="dsh-kv" id="dkOffers">—</div><div class="dsh-ks" id="dkOffersSub"></div></div>
-          <div class="dsh-kpi reveal"><div class="dsh-kl"><svg class="icon"><use href="#i-bars"></use></svg>Last Month</div><div class="dsh-kv" id="dkLastMonth">—</div><div class="dsh-ks" id="dkLastMonthSub"></div></div>
-          <div class="dsh-kpi reveal"><div class="dsh-kl"><svg class="icon"><use href="#i-swap"></use></svg>Pending Payouts</div><div class="dsh-kv" id="dkPending">—</div><div class="dsh-ks" id="dkPendingSub"></div></div>
-          <div class="dsh-kpi reveal"><div class="dsh-kl"><svg class="icon"><use href="#i-check"></use></svg>Total Paid Out</div><div class="dsh-kv" id="dkPaid">—</div><div class="dsh-ks" id="dkPaidSub"></div></div>
-          <div class="dsh-kpi reveal"><div class="dsh-kl"><svg class="icon"><use href="#i-users"></use></svg>Total Users</div><div class="dsh-kv" id="dkUsers">—</div><div class="dsh-ks" id="dkUsersSub"></div></div>
+          <div class="dsh-kpi"><div class="dsh-kl"><svg class="icon"><use href="#i-coin"></use></svg>Today</div><div class="dsh-kv" id="dkToday">—</div><div class="dsh-ks" id="dkTodaySub"></div></div>
+          <div class="dsh-kpi"><div class="dsh-kl"><svg class="icon"><use href="#i-clock"></use></svg>Yesterday</div><div class="dsh-kv" id="dkYest">—</div><div class="dsh-ks" id="dkYestSub"></div></div>
+          <div class="dsh-kpi"><div class="dsh-kl"><svg class="icon"><use href="#i-bars"></use></svg>This Month</div><div class="dsh-kv" id="dkMonth">—</div><div class="dsh-ks" id="dkMonthSub"></div></div>
+          <div class="dsh-kpi"><div class="dsh-kl"><svg class="icon"><use href="#i-sparkles"></use></svg>Offers</div><div class="dsh-kv" id="dkOffers">—</div><div class="dsh-ks" id="dkOffersSub"></div></div>
+          <div class="dsh-kpi"><div class="dsh-kl"><svg class="icon"><use href="#i-bars"></use></svg>Last Month</div><div class="dsh-kv" id="dkLastMonth">—</div><div class="dsh-ks" id="dkLastMonthSub"></div></div>
+          <div class="dsh-kpi"><div class="dsh-kl"><svg class="icon"><use href="#i-swap"></use></svg>Pending</div><div class="dsh-kv" id="dkPending">—</div><div class="dsh-ks" id="dkPendingSub"></div></div>
+          <div class="dsh-kpi"><div class="dsh-kl"><svg class="icon"><use href="#i-check"></use></svg>Paid</div><div class="dsh-kv" id="dkPaid">—</div><div class="dsh-ks" id="dkPaidSub"></div></div>
+          <div class="dsh-kpi"><div class="dsh-kl"><svg class="icon"><use href="#i-users"></use></svg>Users</div><div class="dsh-kv" id="dkUsers">—</div><div class="dsh-ks" id="dkUsersSub"></div></div>
         </div>
 
         <div class="dsh-grid">
-          <section class="panel dsh-panel reveal">
-            <div class="dsh-ph"><div class="dsh-pt">Hourly Earnings · Today</div><a class="dsh-link" data-goto="activity">Activity Log →</a></div>
+          <section class="panel dsh-panel">
+            <div class="dsh-ph"><div class="dsh-pt">Hourly</div><a class="dsh-link" data-goto="activity">Activity Log →</a></div>
             <div class="dsh-bars" id="dshBars"></div>
             <div class="dsh-axis" id="dshAxis"></div>
           </section>
-          <section class="panel dsh-panel reveal">
+          <section class="panel dsh-panel">
             <div class="dsh-ph"><div class="dsh-pt" id="dshCmpTitle">Today vs Yesterday</div></div>
             <div id="dshCmp"></div>
           </section>
         </div>
 
         <div class="dsh-grid dsh-grid-b">
-          <section class="panel dsh-panel reveal">
-            <div class="dsh-ph"><div class="dsh-pt">Recent Earnings</div><a class="dsh-link" data-goto="activity">View all →</a></div>
+          <section class="panel dsh-panel">
+            <div class="dsh-ph"><div class="dsh-pt">Latest Postbacks</div><a class="dsh-link" data-goto="activity">View all →</a></div>
             <div class="table-wrap dsh-tbl">
               <table>
                 <thead><tr><th>Offer</th><th>User</th><th style="text-align:right;">Coins</th><th>Time</th></tr></thead>
                 <tbody id="dshRecentOffers"><tr><td colspan="4" class="dsh-empty">Loading…</td></tr></tbody>
               </table>
             </div>
+            <a class="dsh-more" id="dshMoreP" data-goto="activity" style="display:none;"></a>
           </section>
-          <section class="panel dsh-panel reveal">
-            <div class="dsh-ph"><div class="dsh-pt">Recent Withdrawals</div><a class="dsh-link" data-goto="payments">View all →</a></div>
+          <section class="panel dsh-panel">
+            <div class="dsh-ph"><div class="dsh-pt">Withdraw Requests</div><a class="dsh-link" data-goto="payments">View all →</a></div>
             <div class="table-wrap dsh-tbl">
               <table>
                 <thead><tr><th>User</th><th>Amount</th><th>Status</th><th style="text-align:right;">Action</th></tr></thead>
                 <tbody id="recentActivityBody"><tr><td colspan="4" class="dsh-empty">Loading…</td></tr></tbody>
               </table>
             </div>
+            <a class="dsh-more" id="dshMoreW" data-goto="payments" style="display:none;"></a>
           </section>
         </div>
       </div>
 
       <!-- ===== PAYMENTS ===== -->
       <div class="page-inner" id="viewPayments" style="display:none;">
-        <section class="panel tab-panel reveal">
+        <section class="panel tab-panel">
           <div class="tab-row">
             <button class="tab-btn active" data-status="all">All</button>
             <button class="tab-btn" data-status="pending">Pending</button>
@@ -629,7 +674,7 @@
             <div class="tab-spacer"></div>
             <div class="search-wrap">
               <svg class="icon"><use href="#i-search"></use></svg>
-              <input type="text" id="paymentsSearch" placeholder="Search by email or username…">
+              <input type="text" id="paymentsSearch" autocomplete="off" placeholder="Search by email or username…">
             </div>
           </div>
           <div class="table-wrap">
@@ -648,7 +693,7 @@
 
       <!-- ===== USERS ===== -->
       <div class="page-inner" id="viewUsers" style="display:none;">
-        <section class="panel tab-panel reveal">
+        <section class="panel tab-panel">
           <div class="tab-row">
             <div class="panel-title" style="margin-right:auto;"><svg class="icon"><use href="#i-users"></use></svg> All Users</div>
             <div class="search-wrap">
@@ -747,7 +792,7 @@
 
       <!-- ===== OFFICE DESK ===== -->
       <div class="page-inner" id="viewDesk" style="display:none;">
-        <section class="panel tab-panel reveal">
+        <section class="panel tab-panel">
           <div class="tab-row" id="dkTabs">
             <button class="tab-btn active" data-dtab="tasks">Tasks</button>
             <button class="tab-btn" data-dtab="withdrawals">Withdrawals</button>
@@ -968,7 +1013,8 @@
     currentView = view;
     document.querySelectorAll('.side-link[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
     ['dashboard','payments','users','activity','offers','desk','settings'].forEach(v => {
-      document.getElementById('view' + v.charAt(0).toUpperCase() + v.slice(1)).style.display = (v === view) ? 'block' : 'none';
+      document.getElementById('view' + v.charAt(0).toUpperCase() + v.slice(1)).style.display = (v === view) ? (v === 'dashboard' ? '' : 'block') : 'none';
+      document.body.classList.toggle('on-dash', view === 'dashboard');
     });
     document.getElementById('topbarTitle').textContent = viewTitles[view] || '';
     sidebar.classList.remove('open'); overlay.classList.remove('show');
@@ -1003,7 +1049,7 @@
   function dTrend(cur, prev){
     if(!prev) return cur ? 'No earnings yesterday' : 'No change';
     const p = (cur - prev) / prev * 100;
-    return (p >= 0 ? '▲ ' : '▼ ') + Math.abs(p).toFixed(0) + '% vs yesterday';
+    return (p >= 0 ? '▲ ' : '▼ ') + Math.abs(p).toFixed(0) + '%';
   }
   function dBars(el, axis, items, label){
     const max = Math.max(1, ...items.map(i => i.v));
@@ -1012,11 +1058,18 @@
     document.getElementById(axis).innerHTML = items.map((i, k) => '<span>' + (label(i, k) || '') + '</span>').join('');
   }
 
+  function dMore(id, n, label){
+    const e = document.getElementById(id);
+    e.style.display = n > 0 ? '' : 'none';
+    e.textContent = '+ ' + dNum(n) + ' more ' + label + ' · View all ↓';
+  }
+
   async function loadDashboard(){
     const body = document.getElementById('recentActivityBody');
-    const [sr, ar] = await Promise.allSettled([
+    const [sr, ar, wr] = await Promise.allSettled([
       getJSON('/api/admin/dashboard-stats'),
-      getJSON('/api/admin/activity-log?range=today&page=1')
+      getJSON('/api/admin/activity-log?range=today&page=1'),
+      getJSON('/api/admin/withdrawals?status=all')
     ]);
 
     if(sr.status === 'fulfilled'){
@@ -1026,20 +1079,22 @@
       dSet('dkPaid', fmtMoney(st.totalPaidOutUsd));
       dSet('dkPaidSub', 'All time');
       dSet('dkUsers', dNum(st.totalUsers));
-      dSet('dkUsersSub', st.topEarner ? 'Top earner: ' + st.topEarner.username : 'No earners yet');
-      const list = (st.recentWithdrawals || []).slice(0, 6);
+      dSet('dkUsersSub', st.topEarner ? 'Top: ' + st.topEarner.username : 'No earners yet');
+      const all = (wr.status === 'fulfilled' && wr.value.withdrawals) || st.recentWithdrawals || [];
+      const list = all.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 10);
+      dMore('dshMoreW', Math.max(all.length, pc) - list.length, 'requests');
       if(!list.length){
         body.innerHTML = '<tr><td colspan="4" class="dsh-empty">No withdrawal requests yet</td></tr>';
       } else {
         body.innerHTML = list.map(w => (
           '<tr class="data-row" data-id="' + w.id + '" data-email="' + escapeHTML(w.email || '') + '">' +
-            '<td><div class="cell-primary">' + escapeHTML(w.username) + '</div><div class="cell-secondary" style="text-transform:capitalize;">' + escapeHTML(w.method) + ' · ' + fmtWhen(w.createdAt) + '</div></td>' +
-            '<td><div class="cell-primary">' + fmtMoney(w.amountUsd) + '</div><div class="cell-secondary">' + dNum(w.coinsUsed) + ' coins</div></td>' +
+            '<td title="' + escapeHTML(w.method + ' · ' + fmtWhen(w.createdAt)) + '"><span class="cell-primary">' + escapeHTML(w.username) + '</span><span class="cell-secondary"></span></td>' +
+            '<td><span class="cell-primary">' + fmtMoney(w.amountUsd) + '</span></td>' +
             '<td>' + statusPillHTML(w.status) + '</td>' +
             '<td style="text-align:right;">' + (w.status === 'pending' ? actionButtonsHTML(w.id) : '—') + '</td>' +
           '</tr>'
         )).join('');
-        wireRowClicks(body, st.recentWithdrawals, openPaymentDetailById);
+        wireRowClicks(body, list, openPaymentDetailById);
         wireActionButtons(body, () => loadDashboard());
       }
     } else {
@@ -1056,7 +1111,7 @@
       dSet('dkMonth', dUsd(m.coins));
       dSet('dkMonthSub', dNum(m.coins) + ' coins · ' + dNum(m.count) + ' offers');
       dSet('dkOffers', dNum(t.count));
-      dSet('dkOffersSub', t.count ? 'Avg ' + dNum(Math.round(t.coins / t.count)) + ' coins per offer' : 'No offers yet');
+      dSet('dkOffersSub', t.count ? 'Avg ' + dNum(Math.round(t.coins / t.count)) + ' coins' : 'No offers yet');
       dSet('dkLastMonth', dUsd(lm.coins));
       dSet('dkLastMonthSub', dNum(lm.coins) + ' coins · ' + dNum(lm.count) + ' offers');
 
@@ -1083,9 +1138,10 @@
         cmp.innerHTML = row('Today', t.coins) + row('Yesterday', y.coins) + '<div class="dsh-note">' + dTrend(t.coins, y.coins) + '</div>';
       }
 
-      const rows = (d.list || []).slice(0, 8);
+      const rows = (d.list || []).slice(0, 10);
+      dMore('dshMoreP', Number(t.count || 0) - rows.length, 'postbacks today');
       rec.innerHTML = rows.length ? rows.map(r =>
-        '<tr><td><div class="cell-primary dsh-offer" title="' + escapeHTML(r.offer) + '">' + escapeHTML(r.offer || '—') + '</div><div class="cell-secondary" style="text-transform:capitalize;">' + escapeHTML(r.provider) + '</div></td>' +
+        '<tr><td><div class="cell-primary dsh-offer" title="' + escapeHTML(r.offer) + '">' + escapeHTML(r.offer || '—') + '</div></td>' +
         '<td>' + escapeHTML(r.username) + '</td>' +
         '<td style="text-align:right;color:var(--green);font-weight:800;white-space:nowrap;">+' + dNum(r.coins) + '</td>' +
         '<td style="white-space:nowrap;">' + dTime(r.time) + '</td></tr>').join('')
@@ -1192,7 +1248,7 @@
       wireRowClicks(body, paymentsData, openPaymentDetail);
       wireActionButtons(body, () => loadPayments());
     }catch(ex){
-      body.innerHTML = '<tr><td colspan="9">Could not load payments. Please try again.</td></tr>';
+      body.innerHTML = '<tr><td colspan="9">Could not load payments: ' + escapeHTML(ex.message) + '</td></tr>';
     }
   }
   function copyAddress(el){
@@ -1337,7 +1393,7 @@
   // ---------- scroll reveal ----------
   const io = new IntersectionObserver(entries => {
     entries.forEach(en => { if(en.isIntersecting) en.target.classList.add('visible'); });
-  }, {threshold:0.1});
+  }, {threshold:0});
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
   // ---------- admin login ----------
