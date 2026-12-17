@@ -479,37 +479,37 @@
   #viewActivity .act-tbl th{font-size:10.5px;padding:8px 10px;}
 
   /* ===== Extra compact ===== */
-  .side-link{padding:6px 10px;font-size:12px;gap:8px;}
+  .side-link{padding:6px 10px;font-size:13px;gap:8px;}
   .side-link .icon{width:14px;height:14px;}
   .topbar{padding-top:7px;padding-bottom:7px;}
-  .topbar-title{font-size:13px;}
-  .btn-sm{padding:5px 10px;font-size:11px;}
-  .btn-xs{padding:2px 7px;font-size:10px;}
+  .topbar-title{font-size:14px;}
+  .btn-sm{padding:5px 10px;font-size:13px;}
+  .btn-xs{padding:2px 7px;font-size:12px;}
   .page{padding:10px 12px 16px;}
   #viewDashboard{gap:8px;max-width:none;}
-  .dsh-status{font-size:10.5px;padding:2px 9px;}
-  .dsh-upd{font-size:10px;}
+  .dsh-status{font-size:12.5px;padding:2px 9px;}
+  .dsh-upd{font-size:12px;}
   .dsh-kpis,.dsh-grid{gap:8px;}
   .dsh-kpi{padding:7px 10px;}
-  .dsh-kl{font-size:10px;gap:5px;}
+  .dsh-kl{font-size:12px;gap:5px;}
   .dsh-kl .icon{width:11px;height:11px;}
-  .dsh-kv{font-size:14px;margin-top:2px;}
-  .dsh-ks{font-size:9.5px;margin-top:0;}
+  .dsh-kv{font-size:18px;margin-top:2px;}
+  .dsh-ks{font-size:11.5px;margin-top:0;}
   .dsh-panel{padding:8px 10px;}
   .dsh-ph{margin-bottom:5px;}
-  .dsh-pt{font-size:11.5px;}
-  .dsh-link{font-size:10.5px;}
-  .dsh-bars{height:54px;}
-  .dsh-axis span{font-size:8.5px;}
-  .dsh-hrow{font-size:10.5px;margin-bottom:6px;}
-  .dsh-hrow b{font-size:11px;}
-  .dsh-note{font-size:10px;}
-  .dsh-tbl thead th{font-size:9.5px;padding:3px 6px;position:sticky;top:0;background:var(--panel);z-index:1;}
-  .dsh-tbl tbody tr td,.dsh-tbl tbody tr.data-row td{padding:3px 6px;font-size:11px;height:26px;white-space:nowrap;}
-  .dsh-tbl .cell-primary{font-size:11px;}
-  .dsh-tbl .status-pill{font-size:9px;padding:1px 6px;}
-  .dsh-tbl .mail-btn{margin-left:5px!important;padding:0 4px!important;font-size:9px;}
-  .dsh-more{display:block;flex:none;text-align:center;padding:5px 0 0;border-top:1px dashed var(--border);font-size:10.5px;font-weight:700;color:var(--orange);cursor:pointer;}
+  .dsh-pt{font-size:13.5px;}
+  .dsh-link{font-size:12.5px;}
+  .dsh-bars{height:62px;}
+  .dsh-axis span{font-size:10.5px;}
+  .dsh-hrow{font-size:12.5px;margin-bottom:6px;}
+  .dsh-hrow b{font-size:13px;}
+  .dsh-note{font-size:12px;}
+  .dsh-tbl thead th{font-size:11.5px;padding:3px 6px;position:sticky;top:0;background:var(--panel);z-index:1;}
+  .dsh-tbl tbody tr td,.dsh-tbl tbody tr.data-row td{padding:4px 6px;font-size:13px;height:30px;line-height:1.25;white-space:nowrap;}
+  .dsh-tbl .cell-primary{font-size:13px;}
+  .dsh-tbl .status-pill{font-size:11px;padding:1px 6px;}
+  .dsh-tbl .mail-btn{margin-left:5px!important;padding:0 4px!important;font-size:11px;}
+  .dsh-more{display:block;flex:none;text-align:center;padding:5px 0 0;border-top:1px dashed var(--border);font-size:12.5px;font-weight:700;color:var(--orange);cursor:pointer;}
   @media(min-width:1001px){
     body.on-dash .main{height:100vh;height:100dvh;display:flex;flex-direction:column;min-height:0;overflow:hidden;}
     body.on-dash .page{flex:1;min-height:0;overflow:auto;padding-bottom:10px;}
@@ -517,9 +517,12 @@
     #viewDashboard>*{flex:none;}
     #viewDashboard>.dsh-grid-b{flex:1;min-height:190px;grid-template-rows:minmax(0,1fr);}
     .dsh-grid-b .dsh-panel{display:flex;flex-direction:column;min-height:0;}
-    .dsh-grid-b .dsh-tbl{flex:1;min-height:0;overflow:auto;margin:0;}
+    .dsh-grid-b .dsh-tbl{flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;margin:0;}
   }
   @media(min-width:1400px){.dsh-kpis{grid-template-columns:repeat(8,1fr);}}
+  .dsh-tbl .cell-secondary{font-size:11px;}
+  .dsh-tbl .mail-btn{font-size:12px!important;}
+  .dsh-tbl td>div:has(>button){justify-content:flex-end;}
 </style>
 </head>
 <body>
@@ -674,7 +677,7 @@
             <div class="tab-spacer"></div>
             <div class="search-wrap">
               <svg class="icon"><use href="#i-search"></use></svg>
-              <input type="text" id="paymentsSearch" autocomplete="off" placeholder="Search by email or username…">
+              <input type="text" id="paymentsSearch" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search by email or username…">
             </div>
           </div>
           <div class="table-wrap">
@@ -1011,6 +1014,7 @@
   function switchView(view){
     if(view === currentView){ sidebar.classList.remove('open'); overlay.classList.remove('show'); return; }
     currentView = view;
+    if(view === 'payments') document.getElementById('paymentsSearch').value = ''; // browser autofill যেন লিস্ট ফিল্টার না করে
     document.querySelectorAll('.side-link[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
     ['dashboard','payments','users','activity','offers','desk','settings'].forEach(v => {
       document.getElementById('view' + v.charAt(0).toUpperCase() + v.slice(1)).style.display = (v === view) ? (v === 'dashboard' ? '' : 'block') : 'none';
@@ -1064,6 +1068,25 @@
     e.textContent = '+ ' + dNum(n) + ' more ' + label + ' · View all ↓';
   }
 
+  const dTotals = {};
+  function dFit(){
+    [['dshRecentOffers','dshMoreP','postbacks today'],['recentActivityBody','dshMoreW','requests']].forEach(([id, moreId, label]) => {
+      const body = document.getElementById(id), wrap = body.closest('.dsh-tbl'), rows = [...body.rows];
+      rows.forEach(r => r.style.display = '');
+      if(!wrap.clientHeight) return;
+      const total = dTotals[id] || 0, desk = matchMedia('(min-width:1001px)').matches;
+      document.getElementById(moreId).style.display = total ? '' : 'none';
+      const limit = wrap.getBoundingClientRect().bottom;
+      let shown = 0, full = false;
+      rows.forEach((r, i) => {
+        full = full || (desk ? i > 0 && r.getBoundingClientRect().bottom > limit + 1 : i >= 10);
+        if(full) r.style.display = 'none'; else shown++;
+      });
+      dMore(moreId, total - shown, label);
+    });
+  }
+  window.addEventListener('resize', () => requestAnimationFrame(dFit));
+
   async function loadDashboard(){
     const body = document.getElementById('recentActivityBody');
     const [sr, ar, wr] = await Promise.allSettled([
@@ -1081,8 +1104,8 @@
       dSet('dkUsers', dNum(st.totalUsers));
       dSet('dkUsersSub', st.topEarner ? 'Top: ' + st.topEarner.username : 'No earners yet');
       const all = (wr.status === 'fulfilled' && wr.value.withdrawals) || st.recentWithdrawals || [];
-      const list = all.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 10);
-      dMore('dshMoreW', Math.max(all.length, pc) - list.length, 'requests');
+      const list = all.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 50);
+      dTotals.recentActivityBody = Math.max(all.length, pc);
       if(!list.length){
         body.innerHTML = '<tr><td colspan="4" class="dsh-empty">No withdrawal requests yet</td></tr>';
       } else {
@@ -1138,10 +1161,10 @@
         cmp.innerHTML = row('Today', t.coins) + row('Yesterday', y.coins) + '<div class="dsh-note">' + dTrend(t.coins, y.coins) + '</div>';
       }
 
-      const rows = (d.list || []).slice(0, 10);
-      dMore('dshMoreP', Number(t.count || 0) - rows.length, 'postbacks today');
+      const rows = (d.list || []).slice(0, 50);
+      dTotals.dshRecentOffers = Number(t.count || 0);
       rec.innerHTML = rows.length ? rows.map(r =>
-        '<tr><td><div class="cell-primary dsh-offer" title="' + escapeHTML(r.offer) + '">' + escapeHTML(r.offer || '—') + '</div></td>' +
+        '<tr><td><div class="cell-primary dsh-offer" title="' + escapeHTML(r.offer) + '">' + escapeHTML(r.offer || '—') + '</div><div class="cell-secondary" style="text-transform:capitalize;">' + escapeHTML(r.provider || '') + '</div></td>' +
         '<td>' + escapeHTML(r.username) + '</td>' +
         '<td style="text-align:right;color:var(--green);font-weight:800;white-space:nowrap;">+' + dNum(r.coins) + '</td>' +
         '<td style="white-space:nowrap;">' + dTime(r.time) + '</td></tr>').join('')
@@ -1149,6 +1172,8 @@
     } else {
       rec.innerHTML = '<tr><td colspan="4" class="dsh-empty">Could not load earnings. Please try again.</td></tr>';
     }
+    requestAnimationFrame(dFit);
+    if(document.fonts) document.fonts.ready.then(dFit);
   }
 
   function actionButtonsHTML(id){
