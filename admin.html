@@ -523,6 +523,8 @@
   .dsh-tbl .cell-secondary{font-size:11px;}
   .dsh-tbl .mail-btn{font-size:12px!important;}
   .dsh-tbl td>div:has(>button){justify-content:flex-end;}
+  .dsh-prov{display:inline-block;padding:2px 9px;border-radius:6px;font-size:12px;font-weight:800;text-transform:capitalize;}
+  .dsh-offer{max-width:150px;}
 </style>
 </head>
 <body>
@@ -647,8 +649,8 @@
             <div class="dsh-ph"><div class="dsh-pt">Latest Postbacks</div><a class="dsh-link" data-goto="activity">View all →</a></div>
             <div class="table-wrap dsh-tbl">
               <table>
-                <thead><tr><th>Offer</th><th>User</th><th style="text-align:right;">Coins</th><th>Time</th></tr></thead>
-                <tbody id="dshRecentOffers"><tr><td colspan="4" class="dsh-empty">Loading…</td></tr></tbody>
+                <thead><tr><th>Offer</th><th>Provider</th><th>User</th><th style="text-align:right;">Coins</th><th>Time</th></tr></thead>
+                <tbody id="dshRecentOffers"><tr><td colspan="5" class="dsh-empty">Loading…</td></tr></tbody>
               </table>
             </div>
             <a class="dsh-more" id="dshMoreP" data-goto="activity" style="display:none;"></a>
@@ -1068,6 +1070,12 @@
     e.textContent = '+ ' + dNum(n) + ' more ' + label + ' · View all ↓';
   }
 
+  // প্রতিটা প্রোভাইডারের নামের জন্য আলাদা একটা স্থায়ী রং
+  function dProv(name){
+    if(!name) return '—';
+    const h = [...String(name).toLowerCase()].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
+    return '<span class="dsh-prov" style="background:hsla(' + h + ',75%,55%,.18);color:hsl(' + h + ',85%,74%);">' + escapeHTML(name) + '</span>';
+  }
   const dTotals = {};
   function dFit(){
     [['dshRecentOffers','dshMoreP','postbacks today'],['recentActivityBody','dshMoreW','requests']].forEach(([id, moreId, label]) => {
@@ -1164,13 +1172,14 @@
       const rows = (d.list || []).slice(0, 50);
       dTotals.dshRecentOffers = Number(t.count || 0);
       rec.innerHTML = rows.length ? rows.map(r =>
-        '<tr><td><div class="cell-primary dsh-offer" title="' + escapeHTML(r.offer) + '">' + escapeHTML(r.offer || '—') + '</div><div class="cell-secondary" style="text-transform:capitalize;">' + escapeHTML(r.provider || '') + '</div></td>' +
+        '<tr><td><div class="cell-primary dsh-offer" title="' + escapeHTML(r.offer) + '">' + escapeHTML(r.offer || '—') + '</div></td>' +
+        '<td>' + dProv(r.provider) + '</td>' +
         '<td>' + escapeHTML(r.username) + '</td>' +
         '<td style="text-align:right;color:var(--green);font-weight:800;white-space:nowrap;">+' + dNum(r.coins) + '</td>' +
         '<td style="white-space:nowrap;">' + dTime(r.time) + '</td></tr>').join('')
-        : '<tr><td colspan="4" class="dsh-empty">No earnings recorded today</td></tr>';
+        : '<tr><td colspan="5" class="dsh-empty">No earnings recorded today</td></tr>';
     } else {
-      rec.innerHTML = '<tr><td colspan="4" class="dsh-empty">Could not load earnings. Please try again.</td></tr>';
+      rec.innerHTML = '<tr><td colspan="5" class="dsh-empty">Could not load earnings. Please try again.</td></tr>';
     }
     requestAnimationFrame(dFit);
     if(document.fonts) document.fonts.ready.then(dFit);
