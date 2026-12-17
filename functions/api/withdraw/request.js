@@ -2,8 +2,8 @@
 import { getUserFromRequest, publicUser, json, errorJson, newId } from "../../_lib/auth.js";
 
 const VALID_METHODS = ["litecoin", "binance"];
-const COINS_PER_DOLLAR = 1600; // payout rate: 1600 coins = $1
-const MIN_CENTS = 100;         // $1.00 minimum (1600 coins)
+const COINS_PER_DOLLAR = 1667; // payout rate: 1667 coins = $1 (user gets 60%, platform keeps 40%)
+const MIN_CENTS = 100;         // $1.00 minimum (1667 coins)
 
 export async function onRequestPost({ request, env }) {
   try {
@@ -42,7 +42,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     const amountUsd = cents / 100;
-    const coinsNeeded = cents * (COINS_PER_DOLLAR / 100);
+    const coinsNeeded = Math.ceil((cents * COINS_PER_DOLLAR) / 100); // whole coins, rounded up
 
     const id = newId();
     const now = Date.now();

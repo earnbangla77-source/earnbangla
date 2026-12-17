@@ -543,10 +543,10 @@
 
           <section class="panel payout-note reveal">
             <h2><svg class="icon"><use href="#i-shield"></use></svg> Conversion rate &amp; service charge</h2>
-            <p>Current conversion rate: <strong>1,600 coins = $1.00</strong>. Minimum withdrawal: <strong>$1.00</strong>.</p>
-            <p>Our offer providers credit rewards at 1,000 coins per $1.00. To cover service and technical costs such as hosting, maintenance and promotion, EarnBangla keeps a <strong>37.5% service charge</strong> and pays <strong>62.5% to you</strong>.</p>
+            <p>Current conversion rate: <strong>1,667 coins = $1.00</strong>. Minimum withdrawal: <strong>$1.00</strong>.</p>
+            <p>Our offer providers credit rewards at 1,000 coins per $1.00. To cover service and technical costs such as hosting, maintenance and promotion, EarnBangla keeps a <strong>40% service charge</strong> and pays <strong>60% to you</strong>.</p>
             <p>We hope you are satisfied with our service. Thank you for being part of EarnBangla.</p>
-            <div class="rate"><span>You receive 62.5%</span><span>Service charge 37.5%</span><span>1,600 coins = $1.00</span></div>
+            <div class="rate"><span>You receive 60%</span><span>Service charge 40%</span><span>1,667 coins = $1.00</span></div>
             <p class="tg-help">Questions? <a class="tg-link" href="#">Message us on Telegram →</a></p>
           </section>
 
@@ -616,14 +616,14 @@
               <span class="mark" id="formMark">Ł</span>
               <h2 id="formTitle">Withdraw via Litecoin</h2>
               <p id="formSub">Fast &amp; secure — sent straight to your wallet.</p>
-              <div class="min-chip"><svg class="icon"><use href="#i-help"></use></svg> Minimum withdrawal: $1.00 · 1,600 coins</div>
+              <div class="min-chip"><svg class="icon"><use href="#i-help"></use></svg> Minimum withdrawal: $1.00 · 1,667 coins</div>
             </div>
 
             <div class="form-error" id="withdrawError"></div>
             <div class="form-success" id="withdrawSuccess"></div>
             <div class="warn-banner" id="lowBalanceWarn" style="display:none;">
               <svg class="icon"><use href="#i-alert"></use></svg>
-              <span>Your balance is below the $1.00 minimum (1,600 coins). Earn more coins to unlock this withdrawal method.</span>
+              <span>Your balance is below the $1.00 minimum (1,667 coins). Earn more coins to unlock this withdrawal method.</span>
             </div>
 
             <form id="withdrawForm">
@@ -638,7 +638,7 @@
                   <input type="number" id="amountInput" placeholder="$ 0.00" min="1" step="0.01" required>
                   <button type="button" class="btn btn-outline btn-sm" id="maxBtn">MAX</button>
                 </div>
-                <div class="amount-hint">Min $1.00 (1,600 coins) · current rate 1,600 coins = $1</div>
+                <div class="amount-hint">Min $1.00 (1,667 coins) · current rate 1,667 coins = $1</div>
               </div>
 
               <div class="summary-row">
@@ -703,17 +703,17 @@
   // Telegram: put your username here (without @)
   const TELEGRAM_USERNAME = 'romanearn_bangla';
 
-  const COINS_PER_DOLLAR = 1600;   // payout rate: 1600 coins = $1
+  const COINS_PER_DOLLAR = 1667;   // payout rate: 1667 coins = $1 (user gets 60%, platform keeps 40% of the 1000 coins = $1 provider value)
   const MIN_USD = 1;
 
   // whole cents / whole coins, so rounding never favours an overdraw
   function usdToCoins(usd){
-    return Math.round(usd * 100) * (COINS_PER_DOLLAR / 100);
+    return Math.ceil(Math.round(usd * 100) * COINS_PER_DOLLAR / 100);
   }
   function coinsToUsd(coins){
-    return Math.floor(coins / (COINS_PER_DOLLAR / 100)) / 100;
+    return Math.floor(coins * 100 / COINS_PER_DOLLAR) / 100;
   }
-  const MIN_COINS = usdToCoins(MIN_USD);   // 1600
+  const MIN_COINS = usdToCoins(MIN_USD);   // 1667
 
   if(TELEGRAM_USERNAME){
     document.querySelectorAll('.tg-link').forEach(a => {
