@@ -2,8 +2,8 @@
 import { getUserFromRequest, publicUser, json, errorJson, newId } from "../../_lib/auth.js";
 
 const VALID_METHODS = ["litecoin", "binance"];
-const MIN_COINS = 200;
-const COINS_PER_DOLLAR = 1000; // 200 coins = $0.20
+const COINS_PER_DOLLAR = 1600; // payout rate: 1600 coins = $1
+const MIN_CENTS = 100;         // $1.00 minimum (1600 coins)
 
 export async function onRequestPost({ request, env }) {
   try {
@@ -20,49 +20,49 @@ export async function onRequestPost({ request, env }) {
       return errorJson("Invalid request body.");
     }
 
-    const { method, address } = body;
+    const { method, address, amountUsd: requested } = body || {};
 
     if (!VALID_METHODS.includes(method)) {
       return errorJson("Invalid withdrawal method.");
     }
 
     const addressTrimmed = typeof address === "string" ? address.trim() : "";
-    if (addressTrimmed.length < 4) {
+    if (addressTrimmed.length < 4 || addressTrimmed.length > 200) {
       return errorJson("Please enter a valid withdrawal address.");
     }
 
-    // Never trust the client's coin math — recompute from whichever value it sent.
-    const coinsRequested = Math.round(Number(body.coinsUsed));
-    if (!Number.isFinite(coinsRequested) || coinsRequested < MIN_COINS) {
-      return errorJson(
-        `Minimum withdrawal is ${MIN_COINS} coins ($${(MIN_COINS / COINS_PER_DOLLAR).toFixed(2)}).`
-      );
+    // The client only says how many dollars it wants. Coins are computed here;
+    // body.coinsUsed is ignored completely.
+    const cents = typeof requested === "number" ? Math.round(requested * 100) : NaN;
+    if (!Number.isSafeInteger(cents) || Math.abs(requested * 100 - cents) > 1e-6) {
+      return errorJson("Please enter a valid amount.");
+    }
+    if (cents < MIN_CENTS) {
+      return errorJson("Minimum withdrawal is $1.00.");
     }
 
-    if (coinsRequested > user.coins) {
-      return errorJson("You don't have enough coins for this withdrawal.");
-    }
+    const amountUsd = cents / 100;
+    const coinsNeeded = cents * (COINS_PER_DOLLAR / 100);
 
-    const amountUsd = coinsRequested / COINS_PER_DOLLAR;
     const id = newId();
     const now = Date.now();
 
-    // Deduct coins first, guarded so it can't go negative under a race.
-    const updateResult = await db
-      .prepare("UPDATE users SET coins = coins - ? WHERE id = ? AND coins >= ?")
-      .bind(coinsRequested, user.id, coinsRequested)
-      .run();
+    // One transaction: the row is created and the coins are deducted together,
+    // and only if the balance is still enough.
+    const [, updateResult] = await db.batch([
+      db
+        .prepare(
+          "INSERT INTO withdrawals (id, user_id, method, address, amount_usd, coins_used, status, created_at) SELECT ?, id, ?, ?, ?, ?, 'pending', ? FROM users WHERE id = ? AND coins >= ?"
+        )
+        .bind(id, method, addressTrimmed, amountUsd, coinsNeeded, now, user.id, coinsNeeded),
+      db
+        .prepare("UPDATE users SET coins = coins - ? WHERE id = ? AND coins >= ?")
+        .bind(coinsNeeded, user.id, coinsNeeded),
+    ]);
 
     if (!updateResult.meta || updateResult.meta.changes === 0) {
       return errorJson("You don't have enough coins for this withdrawal.");
     }
-
-    await db
-      .prepare(
-        "INSERT INTO withdrawals (id, user_id, method, address, amount_usd, coins_used, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)"
-      )
-      .bind(id, user.id, method, addressTrimmed, amountUsd, coinsRequested, now)
-      .run();
 
     const updatedUser = await db
       .prepare("SELECT * FROM users WHERE id = ?")
@@ -76,17 +76,14 @@ export async function onRequestPost({ request, env }) {
         method,
         address: addressTrimmed,
         amountUsd,
-        coinsUsed: coinsRequested,
+        coinsUsed: coinsNeeded,
         status: "pending",
         createdAt: now,
       },
     });
   } catch (err) {
-    // Surface the real reason as JSON instead of letting Cloudflare's default
-    // HTML error page through — that's what was showing up as a generic
-    // "Something went wrong" on the frontend with no clue what actually failed.
     console.error("withdraw/request POST error:", err);
-    return errorJson("Server error: " + (err && err.message ? err.message : String(err)), 500);
+    return errorJson("Server error. Please try again.", 500);
   }
 }
 
@@ -120,6 +117,6 @@ export async function onRequestGet({ request, env }) {
     return json({ withdrawals });
   } catch (err) {
     console.error("withdraw/request GET error:", err);
-    return errorJson("Server error: " + (err && err.message ? err.message : String(err)), 500);
+    return errorJson("Server error. Please try again.", 500);
   }
 }

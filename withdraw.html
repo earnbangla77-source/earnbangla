@@ -240,6 +240,17 @@
   .balance-card .amt .icon{width:19px;height:19px;color:var(--orange);}
   .balance-card .usd{font-size:12.5px;color:var(--text-dim);font-weight:600;margin-top:2px;}
 
+  /* ===== Payout note ===== */
+  .payout-note{border-color:rgba(255,122,26,0.35);background:linear-gradient(160deg,rgba(255,122,26,0.10),var(--panel) 60%);}
+  .payout-note h2{display:flex;align-items:center;gap:9px;font-family:'Sora',sans-serif;font-size:16px;font-weight:700;margin-bottom:10px;}
+  .payout-note h2 .icon{color:var(--orange);}
+  .payout-note p{color:var(--text-dim);font-size:13.5px;margin-bottom:10px;}
+  .payout-note strong{color:var(--text);}
+  .payout-note .rate{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;}
+  .payout-note .rate span{background:var(--panel-2);border:1px solid var(--border);border-radius:100px;padding:6px 13px;font-size:12.5px;font-weight:700;}
+  .payout-note .tg-help{display:none;margin:14px 0 0;}
+  .payout-note .tg-help a{color:var(--orange);font-weight:700;}
+
   /* ===== Method tiles ===== */
   .method-group{margin-top:6px;}
   .method-group + .method-group{margin-top:28px;}
@@ -530,6 +541,15 @@
         <!-- ===== METHODS VIEW ===== -->
         <div id="methodsView">
 
+          <section class="panel payout-note reveal">
+            <h2><svg class="icon"><use href="#i-shield"></use></svg> Conversion rate &amp; service charge</h2>
+            <p>Current conversion rate: <strong>1,600 coins = $1.00</strong>. Minimum withdrawal: <strong>$1.00</strong>.</p>
+            <p>Our offer providers credit rewards at 1,000 coins per $1.00. To cover service and technical costs such as hosting, maintenance and promotion, EarnBangla keeps a <strong>37.5% service charge</strong> and pays <strong>62.5% to you</strong>.</p>
+            <p>We hope you are satisfied with our service. Thank you for being part of EarnBangla.</p>
+            <div class="rate"><span>You receive 62.5%</span><span>Service charge 37.5%</span><span>1,600 coins = $1.00</span></div>
+            <p class="tg-help">Questions? <a class="tg-link" href="#">Message us on Telegram →</a></p>
+          </section>
+
           <section class="panel cashout-hero reveal">
             <div>
               <div class="cashout-tag"><svg class="icon"><use href="#i-bolt"></use></svg> CASH OUT</div>
@@ -596,14 +616,14 @@
               <span class="mark" id="formMark">Ł</span>
               <h2 id="formTitle">Withdraw via Litecoin</h2>
               <p id="formSub">Fast &amp; secure — sent straight to your wallet.</p>
-              <div class="min-chip"><svg class="icon"><use href="#i-help"></use></svg> Minimum withdrawal: $0.20 · 200 coins</div>
+              <div class="min-chip"><svg class="icon"><use href="#i-help"></use></svg> Minimum withdrawal: $1.00 · 1,600 coins</div>
             </div>
 
             <div class="form-error" id="withdrawError"></div>
             <div class="form-success" id="withdrawSuccess"></div>
             <div class="warn-banner" id="lowBalanceWarn" style="display:none;">
               <svg class="icon"><use href="#i-alert"></use></svg>
-              <span>Your balance is below the $0.20 minimum. Earn more coins to unlock this withdrawal method.</span>
+              <span>Your balance is below the $1.00 minimum (1,600 coins). Earn more coins to unlock this withdrawal method.</span>
             </div>
 
             <form id="withdrawForm">
@@ -615,10 +635,10 @@
               <div class="field">
                 <label><svg class="icon"><use href="#i-coin"></use></svg> Amount to withdraw (USD)</label>
                 <div class="amount-row">
-                  <input type="number" id="amountInput" placeholder="$ 0.00" min="0.20" step="0.01" required>
+                  <input type="number" id="amountInput" placeholder="$ 0.00" min="1" step="0.01" required>
                   <button type="button" class="btn btn-outline btn-sm" id="maxBtn">MAX</button>
                 </div>
-                <div class="amount-hint">Min $0.20 (200 coins)</div>
+                <div class="amount-hint">Min $1.00 (1,600 coins) · current rate 1,600 coins = $1</div>
               </div>
 
               <div class="summary-row">
@@ -666,7 +686,7 @@
             <h4>Social Media</h4>
             <ul>
               <li><a href="#"><svg class="icon"><use href="#i-facebook"></use></svg>Facebook</a></li>
-              <li><a href="#"><svg class="icon"><use href="#i-send"></use></svg>Telegram</a></li>
+              <li><a href="#" class="tg-link"><svg class="icon"><use href="#i-send"></use></svg>Telegram</a></li>
               <li><a href="#"><svg class="icon"><use href="#i-play"></use></svg>YouTube</a></li>
             </ul>
           </div>
@@ -680,9 +700,29 @@
 
 <script>
   const colors = ['avc1','avc2','avc3','avc4','avc5','avc6'];
-  const COINS_PER_DOLLAR = 1000;   // 200 coins = $0.20  →  1000 coins per $1
-  const MIN_COINS = 200;
-  const MIN_USD = MIN_COINS / COINS_PER_DOLLAR;
+  // Telegram: put your username here (without @)
+  const TELEGRAM_USERNAME = 'romanearn_bangla';
+
+  const COINS_PER_DOLLAR = 1600;   // payout rate: 1600 coins = $1
+  const MIN_USD = 1;
+
+  // whole cents / whole coins, so rounding never favours an overdraw
+  function usdToCoins(usd){
+    return Math.round(usd * 100) * (COINS_PER_DOLLAR / 100);
+  }
+  function coinsToUsd(coins){
+    return Math.floor(coins / (COINS_PER_DOLLAR / 100)) / 100;
+  }
+  const MIN_COINS = usdToCoins(MIN_USD);   // 1600
+
+  if(TELEGRAM_USERNAME){
+    document.querySelectorAll('.tg-link').forEach(a => {
+      a.href = 'https://t.me/' + TELEGRAM_USERNAME;
+      a.target = '_blank';
+      a.rel = 'noopener';
+    });
+    document.querySelector('.tg-help').style.display = 'block';
+  }
 
   const METHODS = {
     litecoin: { mark:'Ł', markClass:'ltc', title:'Withdraw via Litecoin', sub:'Fast & secure — sent straight to your wallet.', addressLabel:'Litecoin address', addressPlaceholder:'Enter your litecoin address' },
@@ -709,7 +749,7 @@
 
   function renderBalance(user){
     const coins = user.coins || 0;
-    const usd = (coins / COINS_PER_DOLLAR).toFixed(2);
+    const usd = coinsToUsd(coins).toFixed(2);
     document.getElementById('coinBalance').textContent = coins;
     document.getElementById('balCoins').textContent = coins;
     document.getElementById('balUsd').textContent = usd;
@@ -854,7 +894,7 @@
 
   function updateSummary(){
     const usd = Math.max(0, parseFloat(amountInput.value) || 0);
-    const coins = Math.round(usd * COINS_PER_DOLLAR);
+    const coins = usdToCoins(usd);
     document.getElementById('sumUsd').textContent = usd.toFixed(2);
     document.getElementById('sumCoins').textContent = coins;
   }
@@ -862,7 +902,7 @@
 
   document.getElementById('maxBtn').addEventListener('click', () => {
     const coins = (currentUser && currentUser.coins) || 0;
-    const usd = (coins / COINS_PER_DOLLAR).toFixed(2);
+    const usd = coinsToUsd(coins).toFixed(2);
     amountInput.value = usd;
     updateSummary();
   });
@@ -873,7 +913,7 @@
     withdrawSuccess.classList.remove('show');
 
     const usd = parseFloat(amountInput.value) || 0;
-    const coinsUsed = Math.round(usd * COINS_PER_DOLLAR);
+    const coinsUsed = usdToCoins(usd);
     const address = addressInput.value.trim();
 
     if(usd < MIN_USD){ showFormError(withdrawError, 'Minimum withdrawal is $' + MIN_USD.toFixed(2) + ' (' + MIN_COINS + ' coins).'); return; }
