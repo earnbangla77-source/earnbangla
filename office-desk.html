@@ -38,6 +38,17 @@ button{cursor:pointer;border:0;background:none}
 .who{margin-left:auto;display:flex;align-items:center;gap:10px;min-width:0}
 .who span{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:13px}
 
+/* visitor country badge */
+.geo-badge{display:flex;align-items:center;gap:6px;flex-shrink:0;padding:3px 4px 3px 9px;background:var(--surface2);border:1px solid var(--border);border-radius:999px;font-size:12px;line-height:1}
+.geo-badge img{width:20px;height:auto;border-radius:2px;display:block}
+.geo-badge img[hidden]{display:none}
+.geo-refresh{width:24px;height:24px;padding:0;border-radius:50%;background:var(--surface);color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.geo-refresh:hover{color:var(--o1)}
+.geo-refresh svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.geo-refresh.spin svg{animation:geoSpin .7s linear infinite}
+@keyframes geoSpin{to{transform:rotate(360deg)}}
+@media(max-width:480px){.top .logo i{display:none}}
+
 /* bottom tabs (mobile) */
 .tabs{display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom,0px)}
 .tabs button{flex:1;height:var(--bar);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);font-size:12px;font-weight:700}
@@ -155,7 +166,15 @@ button{cursor:pointer;border:0;background:none}
       <button data-tab="activity">Activity</button>
       <button data-tab="profile">Profile</button>
     </nav>
-    <div class="who"><span id="who"></span><button id="out" class="btn ghost sm">Sign out</button></div>
+    <div class="who">
+      <div class="geo-badge">
+        <img id="geoFlag" alt="" hidden>
+        <b id="geoCode">--</b>
+        <button type="button" class="geo-refresh" id="geoRefresh" aria-label="Refresh country" title="Refresh">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>
+        </button>
+      </div>
+      <span id="who"></span><button id="out" class="btn ghost sm">Sign out</button></div>
   </div></header>
 
   <main class="wrap">
@@ -286,6 +305,26 @@ A.go.onclick=async()=>{
   finally{busy(A.go,false);A.go.textContent=label;}
 };
 
+/* ---------- visitor country (Cloudflare, no API key) ---------- */
+async function loadGeo(){
+  let code="";
+  try{
+    const r=await fetch("/cdn-cgi/trace?t="+Date.now(),{cache:"no-store"});
+    if(r.ok)code=((await r.text()).match(/^loc=([A-Z]{2})$/m)||[])[1]||"";
+  }catch(e){}
+  if(code==="XX")code="";
+  const flag=$("#geoFlag");
+  if(code){flag.src="https://flagcdn.com/w40/"+code.toLowerCase()+".png";flag.alt=code;}
+  flag.hidden=!code;
+  $("#geoCode").textContent=code||"--";
+}
+$("#geoRefresh").onclick=async e=>{
+  const b=e.currentTarget;
+  b.disabled=true;b.classList.add("spin");
+  await loadGeo();
+  b.disabled=false;b.classList.remove("spin");
+};
+
 /* ---------- shell ---------- */
 function showAuth(){$("#app").classList.add("hidden");$("#auth").classList.remove("hidden");setMode("login");}
 async function boot(){
@@ -294,6 +333,7 @@ async function boot(){
   $("#auth").classList.add("hidden");$("#app").classList.remove("hidden");
   $("#who").textContent=me.email;
   loaded={};tab("earn");
+  loadGeo();
 }
 function tab(t){
   $$("#nav button,#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
