@@ -8,11 +8,12 @@
   .lc-head{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--panel-2);border-bottom:1px solid var(--border);font:700 15px Sora,sans-serif}
   .lc-head span{flex:1}
   .lc-head button{background:none;border:0;color:var(--text-dim);font-size:20px;cursor:pointer;padding:0 4px}
-  .lc-menu{padding:16px;display:grid;gap:10px}
-  .lc-opt{text-align:left;padding:14px;border-radius:12px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);font:700 14.5px Manrope,sans-serif;cursor:pointer}
-  .lc-opt small{display:block;margin-top:4px;font-weight:600;color:#3AD07A}
-  .lc-opt:disabled{opacity:.5;cursor:default}
-  .lc-opt:disabled small{color:var(--text-dim)}
+  .lc-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:10px 12px 0;padding:3px;border-radius:10px;background:var(--panel-2);border:1px solid var(--border)}
+  .lc-tabs button{border:0;border-radius:8px;padding:7px;background:none;color:var(--text-dim);font:700 12.5px Manrope,sans-serif;cursor:pointer}
+  .lc-tabs button[aria-selected="true"]{background:var(--grad-orange);color:#fff}
+  .lc-ai{flex:1;display:grid;place-content:center;padding:24px;text-align:center;color:var(--text-dim);font-size:13.5px}
+  .lc-box.lc-off .lc-ava::after{background:var(--text-dim)}
+  .lc-box{touch-action:pan-y}
   .lc-chat{flex:1;min-height:0;display:flex;flex-direction:column}
   .lc-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;font-size:14px}
   .lc-msg{max-width:82%;padding:9px 13px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel-2);border:1px solid var(--border);align-self:flex-start}
@@ -47,12 +48,13 @@
     <span class="lc-dot" hidden></span>
   </button>
   <div class="lc-box" role="dialog" aria-label="Support chat" hidden>
-    <div class="lc-head"><button type="button" class="lc-back" aria-label="Back" hidden>‹</button><div class="lc-ava" aria-hidden="true">EB</div><span><span class="lc-title">Support</span><small>We usually reply shortly</small></span><button type="button" class="lc-close" aria-label="Close">×</button></div>
-    <div class="lc-menu">
-      <button type="button" class="lc-opt lc-team">Live Team<small>● Active</small></button>
-      <button type="button" class="lc-opt" disabled>AI Agent<small>Offline</small></button>
+    <div class="lc-head"><div class="lc-ava" aria-hidden="true">EB</div><span><span class="lc-title">Live Team</span><small class="lc-sub">● Active now</small></span><button type="button" class="lc-close" aria-label="Close">×</button></div>
+    <div class="lc-tabs" role="tablist">
+      <button type="button" role="tab" class="lc-team" aria-selected="true">Live Team</button>
+      <button type="button" role="tab" class="lc-agent" aria-selected="false">AI Agent</button>
     </div>
-    <div class="lc-chat" hidden>
+    <div class="lc-ai" hidden>AI Agent is offline right now.<br>Please use Live Team.</div>
+    <div class="lc-chat">
       <div class="lc-wrap"><div class="lc-log" aria-live="polite"></div><button type="button" class="lc-down" aria-label="Scroll to latest message" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></div>
       <div class="lc-note lc-status"></div>
       <button type="button" class="lc-login" hidden style="margin:12px">Sign in to chat</button>
@@ -61,8 +63,8 @@
   </div>`);
 
   const $ = s => document.querySelector(s);
-  const fab = $('.lc-fab'), box = $('.lc-box'), dot = $('.lc-dot'), menu = $('.lc-menu'), chat = $('.lc-chat');
-  const back = $('.lc-back'), log = $('.lc-log'), status = $('.lc-status'), form = $('.lc-row'), input = form.querySelector('input'), login = $('.lc-login');
+  const fab = $('.lc-fab'), box = $('.lc-box'), dot = $('.lc-dot'), ai = $('.lc-ai'), chat = $('.lc-chat');
+  const log = $('.lc-log'), status = $('.lc-status'), form = $('.lc-row'), input = form.querySelector('input'), login = $('.lc-login');
   let user = null, timer = null, delay = 3000, typingTimers = [];
   const down = $('.lc-down');
   const TYPING_AFTER = 2000, TYPING_FOR = 8000;
@@ -152,22 +154,36 @@
   }
 
   function show(view) {
-    menu.hidden = view !== 'menu';
-    chat.hidden = view !== 'chat';
-    back.hidden = view !== 'chat';
-    $('.lc-title').textContent = view === 'chat' ? 'Live Team' : 'Support';
+    const team = view === 'team';
+    chat.hidden = !team;
+    ai.hidden = team;
+    box.classList.toggle('lc-off', !team);
+    $('.lc-team').setAttribute('aria-selected', team);
+    $('.lc-agent').setAttribute('aria-selected', !team);
+    $('.lc-title').textContent = team ? 'Live Team' : 'AI Agent';
+    $('.lc-sub').textContent = team ? '● Active now' : 'Offline';
   }
 
-  fab.onclick = () => { box.hidden = !box.hidden; if (!box.hidden) { delay = 3000; if (!chat.hidden) render(true); poll(); } };
-  $('.lc-close').onclick = () => { box.hidden = true; };
-  back.onclick = () => show('menu');
-  $('.lc-team').onclick = async () => {
-    show('chat'); dot.hidden = true; status.textContent = '';
+  async function openTeam() {
+    show('team'); dot.hidden = true; status.textContent = '';
     await checkUser(); render(true); delay = 3000; poll();
-  };
-  login.onclick = () => { box.hidden = true; show('menu'); document.getElementById('topSignInBtn')?.click(); };
+  }
+
+  fab.onclick = () => { box.hidden = !box.hidden; if (!box.hidden) openTeam(); };
+  $('.lc-close').onclick = () => { box.hidden = true; };
+  $('.lc-team').onclick = openTeam;
+  $('.lc-agent').onclick = () => show('agent');
+  // Swipe left for AI Agent, right for Live Team
+  let startX = 0, startY = 0;
+  box.addEventListener('touchstart', e => { startX = e.touches[0].clientX; startY = e.touches[0].clientY; }, { passive: true });
+  box.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - startX, dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5 || e.target === input) return;
+    if (dx < 0) show('agent'); else if (chat.hidden) openTeam();
+  }, { passive: true });
+  login.onclick = () => { box.hidden = true; document.getElementById('topSignInBtn')?.click(); };
   document.addEventListener('visibilitychange', () => { if (chatOpen()) poll(); });
-  document.addEventListener('click', e => { if (e.target.closest('[id*="logout" i],[id*="signout" i]')) { wipe(); user = null; box.hidden = true; show('menu'); } }, true);
+  document.addEventListener('click', e => { if (e.target.closest('[id*="logout" i],[id*="signout" i]')) { wipe(); user = null; box.hidden = true; } }, true);
 
   form.onsubmit = async e => {
     e.preventDefault();
