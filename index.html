@@ -735,6 +735,24 @@
   }
   .hh-thumb{overflow:hidden;}
   .hh-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  /* ===== Visitor country badge (signed-in only) ===== */
+  .geo-wrap{position:relative;height:0;z-index:5;}
+  .geo-badge{
+    position:absolute;top:8px;right:16px;display:flex;align-items:center;gap:7px;
+    padding:3px 4px 3px 10px;background:var(--panel);border:1px solid var(--border);
+    border-radius:999px;font-size:12px;font-weight:800;line-height:1;
+  }
+  .geo-badge[hidden]{display:none;}
+  .geo-badge img{width:20px;height:auto;border-radius:2px;}
+  .geo-badge img[hidden]{display:none;}
+  .geo-refresh{
+    width:24px;height:24px;border-radius:50%;border:none;background:var(--panel-2);
+    color:var(--text-dim);display:flex;align-items:center;justify-content:center;cursor:pointer;
+  }
+  .geo-refresh:hover{color:var(--orange);}
+  .geo-refresh svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+  .geo-refresh.spin svg{animation:geoSpin .7s linear infinite;}
+  @keyframes geoSpin{to{transform:rotate(360deg);}}
 </style>
 </head>
 <body class="pl-lock">
@@ -837,6 +855,17 @@
           <span id="userChipName">Account</span>
         </a>
         <button type="button" class="btn btn-outline btn-sm" id="topSignOutBtn">Sign Out</button>
+      </div>
+    </div>
+
+    <!-- VISITOR COUNTRY (signed-in only) -->
+    <div class="geo-wrap">
+      <div class="geo-badge" id="geoBadge" hidden>
+        <img id="geoFlag" alt="" hidden>
+        <span id="geoCode">--</span>
+        <button type="button" class="geo-refresh" id="geoRefresh" aria-label="Refresh country" title="Refresh">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>
+        </button>
       </div>
     </div>
 
@@ -1395,6 +1424,34 @@
     document.getElementById('gNote').classList.add('show');
   });
 
+  // ===== Visitor country (from Cloudflare, no API key) =====
+  async function loadGeo(){
+    const btn = document.getElementById('geoRefresh');
+    const flag = document.getElementById('geoFlag');
+    const label = document.getElementById('geoCode');
+    btn.disabled = true;
+    btn.classList.add('spin');
+    const minSpin = new Promise(done => setTimeout(done, 500));
+    let code = '';
+    try{
+      const res = await fetch('/cdn-cgi/trace?t=' + Date.now(), { cache: 'no-store' });
+      if(res.ok) code = ((await res.text()).match(/^loc=([A-Z]{2})$/m) || [])[1] || '';
+    }catch(ex){}
+    await minSpin;
+    if(code && code !== 'XX'){
+      flag.src = 'https://flagcdn.com/w40/' + code.toLowerCase() + '.png';
+      flag.alt = code;
+      flag.hidden = false;
+      label.textContent = code;
+    }else{
+      flag.hidden = true;
+      label.textContent = '--';
+    }
+    btn.disabled = false;
+    btn.classList.remove('spin');
+  }
+  document.getElementById('geoRefresh').addEventListener('click', loadGeo);
+
   function applySignedInUI(user){
     document.getElementById('guestCta').style.display = 'none';
     document.getElementById('userCta').style.display = 'flex';
@@ -1404,6 +1461,8 @@
     const signupSection = document.getElementById('signup');
     if(signupSection) signupSection.style.display = 'none';
     setHomeState(true);
+    document.getElementById('geoBadge').hidden = false;
+    loadGeo();
   }
   function applySignedOutUI(){
     document.getElementById('guestCta').style.display = 'flex';
@@ -1411,6 +1470,7 @@
     const signupSection = document.getElementById('signup');
     if(signupSection) signupSection.style.display = '';
     setHomeState(false);
+    document.getElementById('geoBadge').hidden = true;
   }
 
   (async function checkSession(){
