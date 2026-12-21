@@ -20,7 +20,25 @@
   .lc-note{color:var(--text-dim);text-align:center;font-size:12.5px;padding:0 12px}
   .lc-row{display:flex;gap:8px;padding:10px;border-top:1px solid var(--border)}
   .lc-row input{flex:1;min-width:0;background:var(--bg-elev);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font:16px Manrope,sans-serif}
-  .lc-row button,.lc-login{border:0;border-radius:10px;padding:10px 16px;background:var(--grad-orange);color:#fff;font:700 14px Manrope,sans-serif;cursor:pointer}`;
+  .lc-row button,.lc-login{border:0;border-radius:10px;padding:10px 16px;background:var(--grad-orange);color:#fff;font:700 14px Manrope,sans-serif;cursor:pointer}
+  .lc-head small{display:block;margin-top:2px;font:600 12px Manrope,sans-serif;color:var(--text-dim)}
+  .lc-ava{position:relative;width:36px;height:36px;border-radius:50%;background:var(--grad-orange);color:#fff;display:grid;place-items:center;font:700 13px Sora,sans-serif}
+  .lc-ava::after{content:"";position:absolute;right:0;bottom:0;width:9px;height:9px;border-radius:50%;background:#3AD07A;border:2px solid var(--panel-2)}
+  .lc-wrap{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+  .lc-log{scrollbar-width:none;-ms-overflow-style:none;line-height:1.45}
+  .lc-log::-webkit-scrollbar{display:none}
+  .lc-msg{flex:none;border-radius:16px 16px 16px 4px}
+  .lc-msg.me{border-radius:16px 16px 4px 16px}
+  .lc-time{display:block;margin-top:3px;font-size:10.5px;opacity:.65;text-align:right}
+  .lc-wait{align-self:flex-end;color:var(--text-dim);font-size:11.5px}
+  .lc-typing{align-self:flex-start;display:flex;gap:4px;padding:13px 14px;border-radius:16px 16px 16px 4px;background:var(--panel-2);border:1px solid var(--border)}
+  .lc-typing i{width:6px;height:6px;border-radius:50%;background:var(--text-dim);animation:lc-bounce 1.2s infinite}
+  .lc-typing i:nth-child(2){animation-delay:.15s}
+  .lc-typing i:nth-child(3){animation-delay:.3s}
+  @keyframes lc-bounce{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+  @media (prefers-reduced-motion:reduce){.lc-typing i{animation:none}}
+  .lc-down{position:absolute;right:12px;bottom:10px;width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--panel-2);color:var(--text);cursor:pointer;display:grid;place-items:center;box-shadow:var(--sh-lg)}
+  .lc-row .lc-send{width:44px;padding:0;display:grid;place-items:center;flex:none}`;
 
   document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);
   document.body.insertAdjacentHTML('beforeend', `
@@ -29,23 +47,36 @@
     <span class="lc-dot" hidden></span>
   </button>
   <div class="lc-box" role="dialog" aria-label="Support chat" hidden>
-    <div class="lc-head"><button type="button" class="lc-back" aria-label="Back" hidden>‹</button><span class="lc-title">Support</span><button type="button" class="lc-close" aria-label="Close">×</button></div>
+    <div class="lc-head"><button type="button" class="lc-back" aria-label="Back" hidden>‹</button><div class="lc-ava" aria-hidden="true">EB</div><span><span class="lc-title">Support</span><small>We usually reply shortly</small></span><button type="button" class="lc-close" aria-label="Close">×</button></div>
     <div class="lc-menu">
       <button type="button" class="lc-opt lc-team">Live Team<small>● Active</small></button>
       <button type="button" class="lc-opt" disabled>AI Agent<small>Offline</small></button>
     </div>
     <div class="lc-chat" hidden>
-      <div class="lc-log" aria-live="polite"></div>
+      <div class="lc-wrap"><div class="lc-log" aria-live="polite"></div><button type="button" class="lc-down" aria-label="Scroll to latest message" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></div>
       <div class="lc-note lc-status"></div>
       <button type="button" class="lc-login" hidden style="margin:12px">Sign in to chat</button>
-      <form class="lc-row"><input maxlength="1000" placeholder="Write a message" aria-label="Message"><button>Send</button></form>
+      <form class="lc-row"><input maxlength="1000" placeholder="Write a message" aria-label="Message"><button class="lc-send" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></form>
     </div>
   </div>`);
 
   const $ = s => document.querySelector(s);
   const fab = $('.lc-fab'), box = $('.lc-box'), dot = $('.lc-dot'), menu = $('.lc-menu'), chat = $('.lc-chat');
   const back = $('.lc-back'), log = $('.lc-log'), status = $('.lc-status'), form = $('.lc-row'), input = form.querySelector('input'), login = $('.lc-login');
-  let user = null, timer = null, delay = 3000;
+  let user = null, timer = null, delay = 3000, typingTimers = [];
+  const down = $('.lc-down');
+  const TYPING_AFTER = 2000, TYPING_FOR = 8000;
+  const atBottom = () => log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  const toBottom = () => { log.scrollTop = log.scrollHeight; down.hidden = true; };
+  log.addEventListener('scroll', () => { down.hidden = atBottom(); });
+  down.onclick = toBottom;
+  const add = (cls, text) => {
+    const el = document.createElement('div');
+    el.className = cls;
+    el.textContent = text;
+    log.appendChild(el);
+    return el;
+  };
 
   const storeKey = () => 'eb_chat_' + user.id;
   const load = () => {
@@ -56,17 +87,32 @@
   const wipe = () => { try { Object.keys(localStorage).filter(k => k.startsWith('eb_chat_')).forEach(k => localStorage.removeItem(k)); } catch {} };
   const chatOpen = () => !box.hidden && !chat.hidden && !document.hidden;
 
-  function render() {
+  function render(stick = atBottom()) {
+    const top = log.scrollTop;
+    typingTimers.forEach(clearTimeout);
+    typingTimers = [];
     log.textContent = '';
     const list = user ? load() : [];
-    if (user && !list.length) log.innerHTML = '<div class="lc-note">Send a message. Our team will reply here.</div>';
+    if (user && !list.length) add('lc-note', 'Send a message. Our team will reply here.');
     list.forEach(m => {
-      const el = document.createElement('div');
-      el.className = 'lc-msg' + (m.me ? ' me' : '');
-      el.textContent = m.text;
-      log.appendChild(el);
+      const el = add('lc-msg' + (m.me ? ' me' : ''), m.text);
+      const time = document.createElement('span');
+      time.className = 'lc-time';
+      time.textContent = new Date(m.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      el.appendChild(time);
     });
-    log.scrollTop = log.scrollHeight;
+    // Waiting for a reply: typing dots first, then a short note
+    const last = list[list.length - 1];
+    if (last && last.me) {
+      const age = Date.now() - last.t, end = TYPING_AFTER + TYPING_FOR;
+      if (age >= end) add('lc-wait', "We'll reply very shortly.");
+      else {
+        if (age >= TYPING_AFTER) add('lc-typing', '').innerHTML = '<i></i><i></i><i></i>';
+        typingTimers.push(setTimeout(render, (age < TYPING_AFTER ? TYPING_AFTER : end) - age));
+      }
+    }
+    log.scrollTop = stick ? log.scrollHeight : top;
+    down.hidden = atBottom();
   }
 
   async function checkUser() {
@@ -112,12 +158,12 @@
     $('.lc-title').textContent = view === 'chat' ? 'Live Team' : 'Support';
   }
 
-  fab.onclick = () => { box.hidden = !box.hidden; if (!box.hidden) { delay = 3000; poll(); } };
+  fab.onclick = () => { box.hidden = !box.hidden; if (!box.hidden) { delay = 3000; if (!chat.hidden) render(true); poll(); } };
   $('.lc-close').onclick = () => { box.hidden = true; };
   back.onclick = () => show('menu');
   $('.lc-team').onclick = async () => {
     show('chat'); dot.hidden = true; status.textContent = '';
-    await checkUser(); render(); delay = 3000; poll();
+    await checkUser(); render(true); delay = 3000; poll();
   };
   login.onclick = () => { box.hidden = true; show('menu'); document.getElementById('topSignInBtn')?.click(); };
   document.addEventListener('visibilitychange', () => { if (chatOpen()) poll(); });
@@ -132,7 +178,7 @@
       const res = await fetch('/api/chat/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Message not sent. Try again.');
       save(load().concat({ me: true, text, t: Date.now() }));
-      input.value = ''; status.textContent = ''; render(); delay = 3000; poll(3000);
+      input.value = ''; status.textContent = ''; render(true); delay = 3000; poll(3000);
     } catch (err) { status.textContent = err.message; }
     btn.disabled = false;
   };
