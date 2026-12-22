@@ -1459,6 +1459,7 @@ const FEATURED_OFFERWALLS = [
   { name: 'LeadXWall',  slug: 'leadxwall',  wordmark: 'LEADXWALL',  bg: 'linear-gradient(160deg,#2a1a4a,#120a24)' },
   { name: 'CPX Research', slug: 'cpx',     wordmark: 'CPX RESEARCH', bg: 'linear-gradient(160deg,#0b3a33,#06201c)' },
   { name: 'TimeWall',   slug: 'timewall',   wordmark: 'TIMEWALL',   bg: 'linear-gradient(160deg,#1565c0,#0a2f5c)' },
+  { name: 'Mooffers',   slug: 'mooffers',   wordmark: 'MOOFFERS',   bg: 'linear-gradient(160deg,#1e3a5f,#0b1628)' },
 ];
 
 function partnerCardHTML(p){
@@ -1571,6 +1572,10 @@ function openOfferwall(partner){
   }
   if(partner === 'TimeWall'){
     openTimewallOfferwall();
+    return;
+  }
+  if(partner === 'Mooffers'){
+    openMooffersOfferwall();
     return;
   }
   if(partner === 'CPX Research'){
@@ -2201,6 +2206,27 @@ function openTimewallOfferwall(){
 
   setOfferwallMode('iframe');
   owIframe.src = `https://timewall.io/users/login?oid=${TIMEWALL_OID}&uid=${encodeURIComponent(currentUserId)}`;
+}
+
+// ---------- Mooffers — hosted H5 wall iframe (no JSON feed) ----------
+// uid comes back as {uid} in the postback. Coins are credited by
+// functions/api/offers/mooffers-postback.js (needs MOOFFERS_URL_SECRET).
+// The App ID is public; it is NOT a secret.
+const MOOFFERS_APP_ID = 'app_76fa31b87befbaf7';
+
+function openMooffersOfferwall(){
+  owBrandName.textContent = 'Mooffers';
+  owOverlay.classList.add('show');
+  document.body.style.overflow = 'hidden';
+
+  if(!currentUserId){
+    setOfferwallMode('grid');
+    owGrid.innerHTML = '<div class="ow-empty">অফার দেখতে আগে সাইন ইন করুন।</div>';
+    return;
+  }
+
+  setOfferwallMode('iframe');
+  owIframe.src = `https://wall.mooffers.com/offerwall/${MOOFFERS_APP_ID}?uid=${encodeURIComponent(currentUserId)}&platform=web`;
 }
 
 function closeOfferwall(){
