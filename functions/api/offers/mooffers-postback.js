@@ -36,7 +36,7 @@ async function handle({ request, env }) {
   console.log("mooffers-postback:", { userId, transId, eventType, reward });
 
   const status = (p.status || "").toLowerCase();
-  const isReversal = reward < 0 || /revers|chargeback|refund|reject|cancel/i.test(eventType + " " + status);
+  const isReversal = reward < 0 || /revers|chargeback|refund|reject|cancel|invalid/i.test(eventType + " " + status);
 
   if (isReversal) {
     const row = await env.DB.prepare(
