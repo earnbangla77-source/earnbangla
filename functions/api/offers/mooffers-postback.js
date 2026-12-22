@@ -7,7 +7,7 @@
 //
 // Parameter Mapping (বামে Developer Parameter Name):
 //   conversion_id, uid, event_type, reward  (এই চারটা লাগবেই)
-//   offer_id, payout                        (থাকলে যোগ করবেন)
+//   status, offer_id, payout                (থাকলে যোগ করবেন)
 //
 // যাচাই: URL-এর secret === env.MOOFFERS_URL_SECRET
 // (Mooffers-এর সিগনেচার এখানে যাচাই করা হয় না, কারণ নিয়মটা জানা নেই।)
@@ -35,7 +35,8 @@ async function handle({ request, env }) {
   const coins = Math.round(Math.abs(reward));
   console.log("mooffers-postback:", { userId, transId, eventType, reward });
 
-  const isReversal = reward < 0 || /revers|chargeback|refund|reject|cancel/i.test(eventType);
+  const status = (p.status || "").toLowerCase();
+  const isReversal = reward < 0 || /revers|chargeback|refund|reject|cancel/i.test(eventType + " " + status);
 
   if (isReversal) {
     const row = await env.DB.prepare(
@@ -61,6 +62,9 @@ async function handle({ request, env }) {
     ]);
     return reply("ok");
   }
+
+  // approved ছাড়া অন্য status (যেমন pending) ক্রেডিট হবে না
+  if (status && status !== "approved") return reply("ok");
 
   // কয়েন নেই (যেমন সার্ভে screenout), কিছু রেকর্ড হবে না
   if (coins === 0) return reply("ok");
