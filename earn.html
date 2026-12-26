@@ -1450,6 +1450,7 @@ const OFFERWALL_PARTNERS = [
 ];
 
 const FEATURED_OFFERWALLS = [
+  { name: 'BucksWall',  slug: 'buckswall',  wordmark: 'BUCKSWALL',  bg: 'linear-gradient(160deg,#3b2a7a,#1a1240)' },
   { name: 'VortexWall', slug: 'vortexwall', wordmark: 'VORTEXWALL', bg: 'linear-gradient(160deg,#4a3268,#2e2148)' },
   { name: 'Gamwall',    slug: 'gamwall',    wordmark: 'GAMWALL',    bg: 'linear-gradient(160deg,#2a1a3a,#170d22)' },
   { name: 'AdswedMedia', slug: 'adswedmedia', wordmark: 'ADSWEDMEDIA', bg: 'linear-gradient(160deg,#1a2a3a,#0a1420)' },
@@ -1538,6 +1539,10 @@ function openOfferwall(partner){
     openGemiadOfferwall();
     return;
   }
+  if(partner === 'BucksWall'){
+    openBuckswallOfferwall();
+    return;
+  }
   if(partner === 'VortexWall'){
     openVortexwallOfferwall();
     return;
@@ -1584,106 +1589,23 @@ function openOfferwall(partner){
   }
 }
 
-// ---------- Offery — real offer feed via our own backend ----------
-function normalizeOfferyOffer(row){
-  if(!row || typeof row !== 'object') return null;
-  const o = row.offer || {};
-  const id     = o.id ?? '';
-  const title  = o.name ?? 'Offer';
-  const desc   = o.description ?? '';
-  const image  = o.image ?? '';
-  const link   = row.url ?? '#';
-  // Offery already sends the coin amount pre-converted using the Currency
-  // Name/Exchange Rate set on the placement (Coins / 1000.00) — keep those
-  // in sync with functions/api/offers/offery-postback.js.
-  const coins  = Math.round(parseFloat(row.payout?.reward ?? 0)) || 0;
-  if(!id || !link || link === '#') return null;
-  return { id, title, desc, image, link, coins };
-}
+// ---------- Offery — iframe wall ----------
+// Coins are credited by functions/api/offers/offery-postback.js
+const OFFERY_API_KEY = '8qb2kq6axoev42a70fz01b44chpx6q'; // public key, NOT the secret key
 
-function offeryCardHTML(o, idx){
-  const iconInner = o.image
-    ? `<img src="${o.image}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:13px;" onerror="this.onerror=null;this.style.display='none';this.parentElement.textContent='🎯';">`
-    : '🎯';
-  return `
-    <div class="ow-card" onclick="openOfferDetail(currentOfferList[${idx}])">
-      <div class="ow-icon" style="background:#161a1f;overflow:hidden;">${iconInner}</div>
-      <div class="ow-info">
-        <div class="ow-title">${o.title}</div>
-        <div class="ow-desc">${o.desc}</div>
-      </div>
-      <div class="ow-reward"><svg class="icon"><use href="#icon-coin"/></svg>${o.coins}</div>
-    </div>`;
-}
-
-// Full (already country-filtered) Offery list; the search box filters this.
-let offeryAllOffers = [];
-
-function escapeHtmlSearch(str){
-  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-// Re-renders the grid from offeryAllOffers, applying the search box text.
-// Every typed word must appear in the offer's title or description
-// (case-insensitive), so "coin game" finds offers containing both words.
-// currentOfferList is set to the FILTERED list so each card's
-// openOfferDetail(currentOfferList[idx]) still points at the right offer.
-function renderOfferyOffers(){
-  const input = document.getElementById('owSearchInput');
-  const q = (input ? input.value : '').trim().toLowerCase();
-  const words = q ? q.split(/\s+/) : [];
-  const list = words.length
-    ? offeryAllOffers.filter(o => {
-        const hay = (o.title + ' ' + o.desc).toLowerCase();
-        return words.every(w => hay.includes(w));
-      })
-    : offeryAllOffers;
-  currentOfferList = list;
-  if(list.length){
-    owGrid.innerHTML = list.map((o, idx) => offeryCardHTML(o, idx)).join('');
-  }else if(q){
-    owGrid.innerHTML = '<div class="ow-empty">"' + escapeHtmlSearch(q) + '" নামে কোনো অফার পাওয়া যায়নি।</div>';
-  }else{
-    owGrid.innerHTML = '<div class="ow-empty">No offers available at the moment</div>';
-  }
-}
-
-function setupOfferySearch(){
-  const wrap = document.getElementById('owSearchWrap');
-  const input = document.getElementById('owSearchInput');
-  if(!wrap || !input) return;
-  input.value = '';
-  wrap.style.display = 'block';
-  input.oninput = renderOfferyOffers;
-}
-
-async function openOfferyOfferwall(){
+function openOfferyOfferwall(){
   owBrandName.textContent = 'Offery';
-  setOfferwallMode('grid');
-  owGrid.innerHTML = '<div class="ow-empty">Loading offers…</div>';
   owOverlay.classList.add('show');
   document.body.style.overflow = 'hidden';
 
-  try{
-    const res = await fetch(`${API_BASE}/offers/offery-feed`);
-
-    if(res.status === 401){
-      owGrid.innerHTML = '<div class="ow-empty">অফার দেখতে আগে সাইন ইন করুন।</div>';
-      return;
-    }
-    if(!res.ok) throw new Error('offery feed request failed: ' + res.status);
-
-    const data = await res.json();
-    console.log('Offery feed — raw response:', data.raw ?? data);
-
-    const offers = (data.offers || []).map(normalizeOfferyOffer).filter(Boolean);
-    offeryAllOffers = offers;
-    setupOfferySearch();
-    renderOfferyOffers();
-  }catch(err){
-    console.error('Offery offerwall error:', err);
-    owGrid.innerHTML = '<div class="ow-empty">অফার লোড করা যায়নি, একটু পর আবার চেষ্টা করুন।</div>';
+  if(!currentUserId){
+    setOfferwallMode('grid');
+    owGrid.innerHTML = '<div class="ow-empty">অফার দেখতে আগে সাইন ইন করুন।</div>';
+    return;
   }
+
+  setOfferwallMode('iframe');
+  owIframe.src = `https://offery.io/offerwall/${OFFERY_API_KEY}/${encodeURIComponent(currentUserId)}`;
 }
 
 // ---------- Revtoo — real offer feed via our own backend ----------
@@ -2227,6 +2149,25 @@ function openMooffersOfferwall(){
 
   setOfferwallMode('iframe');
   owIframe.src = `https://wall.mooffers.com/offerwall/${MOOFFERS_APP_ID}?uid=${encodeURIComponent(currentUserId)}&platform=web`;
+}
+
+// ---------- BucksWall — iframe wall (no JSON feed) ----------
+// Coins are credited by functions/api/offers/buckswall-postback.js
+const BUCKSWALL_PLACEMENT_ID = '81';
+
+function openBuckswallOfferwall(){
+  owBrandName.textContent = 'BucksWall';
+  owOverlay.classList.add('show');
+  document.body.style.overflow = 'hidden';
+
+  if(!currentUserId){
+    setOfferwallMode('grid');
+    owGrid.innerHTML = '<div class="ow-empty">অফার দেখতে আগে সাইন ইন করুন।</div>';
+    return;
+  }
+
+  setOfferwallMode('iframe');
+  owIframe.src = `https://buckswall.com/offerwall.php?placement_id=${BUCKSWALL_PLACEMENT_ID}&user_id=${encodeURIComponent(currentUserId)}`;
 }
 
 function closeOfferwall(){
